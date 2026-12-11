@@ -1,7 +1,7 @@
 # Publishes BDI Core's generic container image to GHCR (TDR-CORE-0092): the
-# Keycloak base image without any association theme, for linux/amd64 and linux/arm64. Called by the
-# publishing repository — bdi-core, once the code lives there — and by publish-dry-run.yml here, which
-# never pushes. An association's own images and release tooling are its own; nothing here touches them.
+# Keycloak base image without any association theme, for linux/amd64 and linux/arm64. release.yml
+# does not call it yet: the image carries the external-claims-mapper provider jar, whose licence for
+# public distribution is still open. An association's own images and release tooling are its own; nothing here touches them.
 # Helm charts are not Core artifacts: the association's assembly repository packages them.
 #
 # `docker buildx` builds the Dockerfile's bdi-base stage for both platforms from keycloak/docker,

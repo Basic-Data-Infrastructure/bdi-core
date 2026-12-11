@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# Prepares the @bdinetwork portal packages for publishing, in place: run it in the publishing
+# Prepares the @basic-data-infrastructure portal packages for publishing, in place: run it in the publishing
 # workflow's own checkout, never on a working copy you mean to commit.
 #
 #   - sets each package's version to the version being published;
-#   - pins every @bdinetwork dependency, in every dependency section, to that same version, so the
+#   - pins every @basic-data-infrastructure dependency, in every dependency section, to that same version, so the
 #     portals depend on the core-ui published in the same run and never on 1.0.0-SNAPSHOT or a
 #     file: path that only exists in this repository;
 #   - names the publishing repository in `repository`, which is how GitHub Packages links a package
@@ -45,7 +45,7 @@ command -v jq >/dev/null || die "needs jq on PATH"
 for dir in "${dirs[@]}"; do
   [[ -f "$dir/package.json" ]] || die "no package.json in $dir"
   name="$(jq -r '.name // ""' "$dir/package.json")" || die "$dir/package.json is not valid JSON"
-  [[ "$name" == @bdinetwork/* ]] || die "$dir holds '$name', which is outside the @bdinetwork scope"
+  [[ "$name" == @basic-data-infrastructure/* ]] || die "$dir holds '$name', which is outside the @basic-data-infrastructure scope"
 done
 
 for dir in "${dirs[@]}"; do
@@ -54,7 +54,7 @@ for dir in "${dirs[@]}"; do
     .version = $v
     | .repository = {type: "git", url: $url}
     | reduce ("dependencies", "peerDependencies", "devDependencies", "optionalDependencies") as $s (.;
-        if has($s) then .[$s] |= with_entries(if (.key | startswith("@bdinetwork/")) then .value = $v else . end)
+        if has($s) then .[$s] |= with_entries(if (.key | startswith("@basic-data-infrastructure/")) then .value = $v else . end)
         else . end)
   ' "$dir/package.json" >"$tmp"
   mv "$tmp" "$dir/package.json"

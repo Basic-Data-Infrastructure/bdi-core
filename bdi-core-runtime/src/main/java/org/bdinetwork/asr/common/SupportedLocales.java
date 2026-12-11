@@ -14,7 +14,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 /// The locales a user may choose: the full tags the portals offer (`en-GB`, …) and their bare languages (`en`, …).
 ///
 /// @implNote The full tags are read from the classpath resource [#RESOURCE], which the application supplies: the same
-///           list the portals offer from `@bdinetwork/core-ui`'s `src/i18n/supported-locales.json`.
+///           list the portals offer from `@basic-data-infrastructure/core-ui`'s `src/i18n/supported-locales.json`.
 public final class SupportedLocales {
 
     static final String RESOURCE = "i18n/supported-locales.json";

@@ -1,0 +1,42 @@
+# Releases BDI Core on every merge to main (TDR-CORE-0092): the Maven libraries to GitHub Packages,
+# tagged v<version>, then the portal packages to GitHub Packages' npm registry at that same version.
+# The Maven run works out the version, from the v tags and the Conventional Commits since the latest,
+# and runs the tests again before anything is uploaded.
+#
+# The Keycloak base image (reusable-oci-publish.yml) is not released yet: it carries the
+# external-claims-mapper provider jar, whose licence for public distribution is still open.
+#
+# Consumers read the packages with a GitHub token that has read:packages; GitHub Packages asks for one
+# even for public packages.
+name: release
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# Two runs from the same latest tag would compute the same version: run one at a time, never cancel.
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  packages: write
+
+jobs:
+  maven:
+    uses: ./.github/workflows/reusable-maven-publish.yml
+    with:
+      modules: bdi-core-spi,bdi-core-runtime,bdi-portal-bff
+      mode: release
+      tag-prefix: v
+      repository-url: https://maven.pkg.github.com/${{ github.repository }}
+
+  npm:
+    needs: maven
+    uses: ./.github/workflows/reusable-npm-publish.yml
+    with:
+      packages: portal-shared portal-admin portal-participant
+      mode: release
+      version: ${{ needs.maven.outputs.version }}

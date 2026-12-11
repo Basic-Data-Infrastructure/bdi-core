@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# Checks the packed @bdinetwork tarballs before the reusable npm publish workflow publishes them:
+# Checks the packed @basic-data-infrastructure tarballs before the reusable npm publish workflow publishes them:
 #
-#   - every package is in the @bdinetwork scope, at the one version being published;
-#   - every @bdinetwork dependency is pinned to that same version, so a portal installs the core-ui
+#   - every package is in the @basic-data-infrastructure scope, at the one version being published;
+#   - every @basic-data-infrastructure dependency is pinned to that same version, so a portal installs the core-ui
 #     published with it; no dependency is a file: path and none names a SNAPSHOT;
 #   - every package names its repository, which is how GitHub links it to its source;
-#   - exactly one tarball is @bdinetwork/core-ui, so a run that packed only the portals fails;
-#   - @bdinetwork/core-ui carries src/data/api-types.gen.d.ts, the API types its prepack generates
+#   - exactly one tarball is @basic-data-infrastructure/core-ui, so a run that packed only the portals fails;
+#   - @basic-data-infrastructure/core-ui carries src/data/api-types.gen.d.ts, the API types its prepack generates
 #     and that are not in git: without them every consumer's type check fails.
 #
 # Usage: scripts/publish/check-npm-tarballs.sh <tarball-dir> <version>
@@ -42,7 +42,7 @@ for tgz in "${tarballs[@]}"; do
     exit 2
   fi
   name="$(jq -r '.name // ""' <<<"$manifest")"
-  [[ "$name" == @bdinetwork/* ]] || findings+=("$name: outside the @bdinetwork scope (${tgz##*/})")
+  [[ "$name" == @basic-data-infrastructure/* ]] || findings+=("$name: outside the @basic-data-infrastructure scope (${tgz##*/})")
   got="$(jq -r '.version // ""' <<<"$manifest")"
   [[ "$got" == "$version" ]] || findings+=("$name: version $got, not $version")
   while IFS=$'\t' read -r section dep spec; do
@@ -50,7 +50,7 @@ for tgz in "${tarballs[@]}"; do
       findings+=("$name: $section $dep is $spec; a file: path does not exist outside this repository")
     elif [[ "$spec" == *SNAPSHOT* ]]; then
       findings+=("$name: $section $dep is $spec; no SNAPSHOT may cross repositories (TDR-CORE-0092)")
-    elif [[ "$dep" == @bdinetwork/* && "$spec" != "$version" ]]; then
+    elif [[ "$dep" == @basic-data-infrastructure/* && "$spec" != "$version" ]]; then
       findings+=("$name: $section $dep is $spec, not the $version published with it")
     fi
   done < <(jq -r '
@@ -58,7 +58,7 @@ for tgz in "${tarballs[@]}"; do
     | (.[$s] // {}) | to_entries[] | [$s, .key, .value] | @tsv' <<<"$manifest")
   [[ -n "$(jq -r '(if (.repository | type) == "object" then .repository.url else .repository end) // "" | strings' <<<"$manifest")" ]] \
     || findings+=("$name: names no repository; GitHub would not link the package to its source")
-  if [[ "$name" == @bdinetwork/core-ui ]]; then
+  if [[ "$name" == @basic-data-infrastructure/core-ui ]]; then
     core_ui=$((core_ui + 1))
     # The whole listing first, then the search: `tar -t | grep -q` lets grep stop at the first match,
     # tar dies writing to the closed pipe, and pipefail would turn a present file into a missing one.
@@ -67,10 +67,10 @@ for tgz in "${tarballs[@]}"; do
       || findings+=("$name: holds no src/data/api-types.gen.d.ts; its prepack did not generate the API types")
   fi
 done
-((core_ui == 1)) || findings+=("@bdinetwork/core-ui: $core_ui tarballs, not exactly one; the portals need the core-ui published with them")
+((core_ui == 1)) || findings+=("@basic-data-infrastructure/core-ui: $core_ui tarballs, not exactly one; the portals need the core-ui published with them")
 
 if ((${#findings[@]})); then
   printf '%s\n' "${findings[@]}"
   exit 1
 fi
-echo "OK: ${#tarballs[@]} @bdinetwork package(s) at $version"
+echo "OK: ${#tarballs[@]} @basic-data-infrastructure package(s) at $version"

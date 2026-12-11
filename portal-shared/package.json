@@ -1,5 +1,5 @@
 {
-  "name": "@bdinetwork/core-ui",
+  "name": "@basic-data-infrastructure/core-ui",
   "version": "1.0.0-SNAPSHOT",
   "description": "Shared BDI portal components, composables, API clients, and design tokens",
   "type": "module",
