@@ -25,7 +25,7 @@ import org.jspecify.annotations.Nullable;
 ///          composed step, submission steps before review steps, that produces a pair the request does not yet carry.
 ///          When every producing step's pair is already attested, the check waits on something other than a step.
 @ApplicationScoped
-class AwaitingStepResolver {
+public class AwaitingStepResolver {
 
     private final OnboardingEnrichments enrichments;
     private final AttestationTypeResolver attestationTypes;
@@ -41,7 +41,7 @@ class AwaitingStepResolver {
     /// @return null when `outcome` is neither `PENDING` nor `MISSING`, when the check consumes no step output, or when
     ///         every producing step already recorded its evidence
     @Nullable
-    String awaitingStep(OnboardingRequest request, OnboardingCheck check, CheckOutcome outcome) {
+    public String awaitingStep(OnboardingRequest request, OnboardingCheck check, CheckOutcome outcome) {
         var consumed = check.consumedAttestations();
         if (!(outcome == CheckOutcome.PENDING || outcome == CheckOutcome.MISSING) || consumed.isEmpty()) {
             return null;

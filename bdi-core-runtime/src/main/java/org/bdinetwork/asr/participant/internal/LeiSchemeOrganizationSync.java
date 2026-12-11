@@ -63,7 +63,7 @@ public class LeiSchemeOrganizationSync {
     /// someone looks at it: unlike a gone organization, it is a real disagreement with Keycloak.
     ///
     /// @return how many organizations changed
-    int syncAll() {
+    public int syncAll() {
         try {
             var changed = 0;
             var failed = 0;
