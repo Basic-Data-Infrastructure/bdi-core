@@ -11,7 +11,7 @@ status: Proposed
 *Deciders: Hartmut Benz*
 
 > **Two of the three example attributes no longer exist.**
-> [COMP-1127](https://topsectorlogistiek.atlassian.net/browse/COMP-1127) removed `natureOfOrganisation` and
+> COMP-1127 removed `natureOfOrganisation` and
 > `reasonForJoining` from the wizard, the API and the schema table, leaving `website` as the only seeded
 > attribute. The decision this record makes — the *mechanism*, schema-backed JSONB attributes on `Participant` —
 > is unaffected and stands. The reasoning below is kept verbatim because it is the argument that produced that
@@ -147,12 +147,12 @@ are stable regardless of consortium and are out of scope here; they stay plain t
 | Date | Status | Notes |
 |------|--------|-------|
 | 2026-09-04 | Proposed | Initial proposal, from a grilling session on where consortium-defined Participant profile metadata belongs |
-| 2026-09-18 | Proposed | Factual correction ([COMP-1127](https://topsectorlogistiek.atlassian.net/browse/COMP-1127)): `natureOfOrganisation` and `reasonForJoining` were removed from the product, so two of the three attributes this record uses as examples no longer exist. Added the note above; the decision, options and reasoning are unchanged |
+| 2026-09-18 | Proposed | Factual correction (COMP-1127): `natureOfOrganisation` and `reasonForJoining` were removed from the product, so two of the three attributes this record uses as examples no longer exist. Added the note above; the decision, options and reasoning are unchanged |
 
-[^1]: [COMP-985](https://topsectorlogistiek.atlassian.net/browse/COMP-985) added `website`, `natureOfOrganisation`
+[^1]: COMP-985 added `website`, `natureOfOrganisation`
     and `reasonForJoining` directly as plain `LegalEntity` columns/side-table (`natureOfOrganisation`,
     `reasonForJoining` copied from `OnboardingRequest` at admission time, COMP-646). That surfaced the conflict
-    this TDR resolves: [COMP-988](https://topsectorlogistiek.atlassian.net/browse/COMP-988) was opened separately
+    this TDR resolves: COMP-988 was opened separately
     because `website` specifically had no data source anywhere in the domain, i.e. a per-field product question
     got conflated with the storage-mechanism question. COMP-985's branch (`feat/COMP-985`, commit
     `8b7fbb5780223542e64df1c89b7787cf9c64e6bd`, pushed, not merged) is the "prior implementation" referenced in

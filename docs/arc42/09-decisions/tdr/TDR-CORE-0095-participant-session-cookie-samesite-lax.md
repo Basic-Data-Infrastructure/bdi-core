@@ -19,7 +19,7 @@ main login (`/home`) and on the onboarding step-up ("Verify with eHerkenning", w
 The BFF's session cookie (`q_session`) was `SameSite=strict`. When a navigation **starts on another site** and reaches
 the portal through redirects alone, the browser treats every hop as cross-site and withholds a strict cookie, even on
 the portal's own host. An eHerkenning round trip is exactly that kind of navigation: it starts on the user's
-eHerkenning service (`acc-ehlogin.we-id.nl` on acc), then passes through Signicat and `auth.kcsignicat.first8.nl`
+eHerkenning service (`acc-ehlogin.we-id.nl` on acc), then passes through Signicat and an identity broker
 before redirecting to Keycloak and the portal.
 
 The HARs captured for COMP-2291 show the sequence:
