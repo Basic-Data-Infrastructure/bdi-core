@@ -8,7 +8,7 @@
     already match the existing code). This is "clean canonical", NOT an attempt
     to mimic IntelliJ's native engine key-by-key; true IntelliJ parity comes
     from the "Adapter for Eclipse Code Formatter" plugin delegating to this
-    same engine (see asr-service/CONTRIBUTING.md).
+    same engine.
 
     The profile is kept COMPLETE (every org.eclipse.jdt.core.formatter.* key
     present) on purpose: a missing key silently falls back to Eclipse's
