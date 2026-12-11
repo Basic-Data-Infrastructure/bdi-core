@@ -126,6 +126,14 @@ jobs:
           server-username: GITHUB_ACTOR
           server-password: GITHUB_TOKEN
 
+      # The wrapper downloads Maven itself into ~/.m2/wrapper, which setup-java's cache leaves out; a failed
+      # download from Maven Central failed whole runs before anything was built.
+      - name: Cache the Maven distribution
+        uses: actions/cache@v4
+        with:
+          path: ~/.m2/wrapper
+          key: maven-wrapper-${{ hashFiles('**/.mvn/wrapper/maven-wrapper.properties') }}
+
       # GITHUB_TOKEN is the password the server-id github entry above reads (GITHUB_ACTOR, its user,
       # Actions sets itself); without it a dependency from GitHub Packages is fetched anonymously and
       # refused.
