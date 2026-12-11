@@ -1,5 +1,5 @@
 {
-  "name": "@bdinetwork/admin-portal",
+  "name": "@basic-data-infrastructure/admin-portal",
   "version": "1.0.0-SNAPSHOT",
   "description": "Reusable BDI admin portal UI and route composition",
   "type": "module",
@@ -17,7 +17,7 @@
     "./lib/*": "./src/lib/*"
   },
   "peerDependencies": {
-    "@bdinetwork/core-ui": "1.0.0-SNAPSHOT",
+    "@basic-data-infrastructure/core-ui": "1.0.0-SNAPSHOT",
     "pinia": "^3.0.1",
     "vue": "^3.5.13",
     "vue-i18n": "^11.4.6",

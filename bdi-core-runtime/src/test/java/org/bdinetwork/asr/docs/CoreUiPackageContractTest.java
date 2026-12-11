@@ -13,7 +13,7 @@ import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-/// The package contract of `@bdinetwork/core-ui` and the check that no association's own endpoints leak into the shared
+/// The package contract of `@basic-data-infrastructure/core-ui` and the check that no association's own endpoints leak into the shared
 /// portal packages. Core-side: it reads `portal-shared`, `portal-admin` and `portal-participant` source, which travel
 /// with BDI Core. Whether an association's portals consume the package is that association's application's to test.
 class CoreUiPackageContractTest {
@@ -32,7 +32,7 @@ class CoreUiPackageContractTest {
 
         assertThat(manifest).isRegularFile();
         assertThat(Files.readString(manifest)).contains(
-                "\"name\": \"@bdinetwork/core-ui\"",
+                "\"name\": \"@basic-data-infrastructure/core-ui\"",
                 "\"src\"",
                 "\"openapi/openapi.json\"",
                 "\"scripts/generate-api-types.mjs\"",

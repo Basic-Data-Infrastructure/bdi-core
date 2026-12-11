@@ -1,6 +1,5 @@
 # Publishes the BDI Core and BDI Marketplace Maven libraries to GitHub Packages (TDR-CORE-0092
-# and the repository-split decision). Called by the publishing repository — bdi-core and bdi-marketplace, once the
-# code lives there — and by publish-dry-run.yml here, which never publishes.
+# and the repository-split decision). Called by release.yml here, and by bdi-marketplace's release.
 #
 # One run, in this order, so nothing reaches the registry that was not tested and checked, and the
 # modules are built once:

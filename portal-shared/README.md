@@ -1,18 +1,18 @@
-# @bdinetwork/core-ui
+# @basic-data-infrastructure/core-ui
 
 This directory is the source of the shared portal UI package (ADR-00033): shared API clients and generated types,
 authentication/session helpers, i18n catalogs, components, composables, stores, and design tokens.
 
 ## Package contract
 
-- Consumers install `@bdinetwork/core-ui`; its `exports` map exposes source modules as package subpaths, for example
-  `@bdinetwork/core-ui/components/StatusChip.vue` and `@bdinetwork/core-ui/theme/tokens.css`.
+- Consumers install `@basic-data-infrastructure/core-ui`; its `exports` map exposes source modules as package subpaths, for example
+  `@basic-data-infrastructure/core-ui/components/StatusChip.vue` and `@basic-data-infrastructure/core-ui/theme/tokens.css`.
 - Peer dependencies are resolved from the consuming portal so Vue, Pinia, PrimeVue, and the API client have one
   runtime instance. Shared source uses relative imports and never resolves through a portal-specific alias.
 - In this monorepo, both portals use a local `file:../../../../portal-shared` dependency for development; validate
   artifact consumption by installing the `npm pack` tarball, not by relying only on the workspace link.
 - The portals keep the `@/…` overlay for their existing imports: local portal files win, and unresolved paths fall back
-  to `node_modules/@bdinetwork/core-ui/src`. The Vite resolver and `tsconfig.app.json` paths must stay aligned.
+  to `node_modules/@basic-data-infrastructure/core-ui/src`. The Vite resolver and `tsconfig.app.json` paths must stay aligned.
 - A portal must not shadow a shared file with the same relative path. Each portal's `sharedSourceBoundary.spec.ts`
   guards the package and this overlay boundary.
 

@@ -1,23 +1,22 @@
-# Publishes the @bdinetwork portal packages to GitHub Packages' npm registry, under the scope's own
-# GitHub organisation (the repository-split decision chose GitHub Packages instead of npmjs).
-# Called by the publishing repository — bdi-core, once the code lives there — and by
-# publish-dry-run.yml here, which never publishes.
+# Publishes the portal packages to GitHub Packages' npm registry. That registry takes a package only
+# in the scope of the GitHub account owning the repository, so the scope is that of the
+# Basic-Data-Infrastructure organisation: @basic-data-infrastructure. Called by release.yml.
 #
 # One run, in this order, so nothing reaches the registry that was not packed and checked:
 #   1. scripts/publish/npm-prepare.sh stamps the given version into each package, pins every
-#      @bdinetwork dependency to it, and names this repository as the source;
+#      @basic-data-infrastructure dependency to it, and names this repository as the source;
 #   2. each package is packed with `npm pack`, which runs its prepack: core-ui's generates the API
 #      types that are not in git (`npm ci` first where the package has a lockfile);
 #   3. scripts/publish/check-npm-tarballs.sh checks the tarballs, which are uploaded as an artifact;
-#   4. release only: @bdinetwork/core-ui is published first and the portals after it, so a failed
-#      core-ui publish stops the run before a portal could point at a missing version. Each is
-#      labelled `latest`.
+#   4. release only: @basic-data-infrastructure/core-ui is published first and the portals after
+#      it, so a failed core-ui publish stops the run before a portal could point at a missing
+#      version. Each is labelled `latest`.
 #
 # The version is an input, not computed here: the caller works it out once (see
 # reusable-maven-publish.yml) so the Maven and npm artifacts of one run carry the same version.
-# The caller grants `packages: write` for a release. A workflow's GITHUB_TOKEN can only
-# write packages of its own organisation; a repository outside the @bdinetwork organisation passes a
-# token that may, as the publish-token secret.
+# The caller grants `packages: write` for a release. A workflow's GITHUB_TOKEN can only write
+# packages of its own organisation; a repository outside Basic-Data-Infrastructure passes a token
+# that may, as the publish-token secret.
 name: reusable-npm-publish
 
 on:
@@ -37,7 +36,7 @@ on:
         required: true
     secrets:
       publish-token:
-        description: "A token that may write @bdinetwork packages; defaults to the workflow's GITHUB_TOKEN"
+        description: "A token that may write @basic-data-infrastructure packages; defaults to the workflow's GITHUB_TOKEN"
         required: false
     outputs:
       version:
@@ -71,13 +70,13 @@ jobs:
 
       - uses: actions/checkout@v4
 
-      # registry-url and scope write an .npmrc that sends only @bdinetwork to GitHub Packages, so no
+      # registry-url and scope write an .npmrc that sends only @basic-data-infrastructure to GitHub Packages, so no
       # other package is ever looked up there; NODE_AUTH_TOKEN is its credential.
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
           registry-url: https://npm.pkg.github.com
-          scope: "@bdinetwork"
+          scope: "@basic-data-infrastructure"
 
       - name: Stamp the version and the source repository
         run: |
@@ -117,14 +116,14 @@ jobs:
           set -euo pipefail
           core=() rest=()
           for tgz in "$RUNNER_TEMP"/npm-tarballs/*.tgz; do
-            if [[ "$(tar -xzOf "$tgz" package/package.json | jq -r .name)" == @bdinetwork/core-ui ]]; then
+            if [[ "$(tar -xzOf "$tgz" package/package.json | jq -r .name)" == @basic-data-infrastructure/core-ui ]]; then
               core+=("$tgz")
             else
               rest+=("$tgz")
             fi
           done
           if ((${#core[@]} != 1)); then
-            echo "::error::expected exactly one @bdinetwork/core-ui tarball, found ${#core[@]}"
+            echo "::error::expected exactly one @basic-data-infrastructure/core-ui tarball, found ${#core[@]}"
             exit 1
           fi
           for tgz in "${core[@]}" "${rest[@]}"; do

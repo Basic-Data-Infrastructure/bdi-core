@@ -23,8 +23,8 @@ class PortalPackagesBoundaryTest {
             REPOSITORY_ROOT.resolve("portal-admin"),
             REPOSITORY_ROOT.resolve("portal-participant"));
     private static final Map<String, String> PACKAGE_NAMES = Map.of(
-            "portal-admin", "@bdinetwork/admin-portal",
-            "portal-participant", "@bdinetwork/participant-portal");
+            "portal-admin", "@basic-data-infrastructure/admin-portal",
+            "portal-participant", "@basic-data-infrastructure/participant-portal");
     private static final List<String> SUFFIXES = List.of("", ".ts", ".vue", ".json", ".d.ts", "/index.ts");
     private static final Pattern ALIAS_IMPORT = Pattern
             .compile("\\b(?:from\\s+|import\\s*(?:\\(\\s*)?)(['\"])@/([^'\"]+)\\1");
