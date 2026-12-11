@@ -25,6 +25,9 @@
     <!-- Version of every module; the default applies when -Drevision is not given. -->
     <revision>1.0.0-SNAPSHOT</revision>
     <flatten-maven-plugin.version>1.7.0</flatten-maven-plugin.version>
+    <!-- Keycloak version of the base image keycloak/docker/Dockerfile builds; the OCI publish workflow
+         reads it from here and tags the image <keycloak.version>-<revision>. -->
+    <keycloak.version>26.8.2</keycloak.version>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
   </properties>
 
