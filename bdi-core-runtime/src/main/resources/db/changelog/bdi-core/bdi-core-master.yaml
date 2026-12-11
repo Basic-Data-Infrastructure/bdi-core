@@ -1,0 +1,10 @@
+databaseChangeLog:
+  - include:
+      file: 001-core-base-schema.yaml
+      relativeToChangelogFile: true
+  - include:
+      file: 002-document-storage-tables.yaml
+      relativeToChangelogFile: true
+  - include:
+      file: 024-lei-scheme-rewrite.yaml
+      relativeToChangelogFile: true

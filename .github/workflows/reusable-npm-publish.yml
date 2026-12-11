@@ -1,0 +1,133 @@
+# Publishes the @bdinetwork portal packages to GitHub Packages' npm registry, under the scope's own
+# GitHub organisation (the repository-split decision chose GitHub Packages instead of npmjs).
+# Called by the publishing repository — bdi-core, once the code lives there — and by
+# publish-dry-run.yml here, which never publishes.
+#
+# One run, in this order, so nothing reaches the registry that was not packed and checked:
+#   1. scripts/publish/npm-prepare.sh stamps the given version into each package, pins every
+#      @bdinetwork dependency to it, and names this repository as the source;
+#   2. each package is packed with `npm pack`, which runs its prepack: core-ui's generates the API
+#      types that are not in git (`npm ci` first where the package has a lockfile);
+#   3. scripts/publish/check-npm-tarballs.sh checks the tarballs, which are uploaded as an artifact;
+#   4. release only: @bdinetwork/core-ui is published first and the portals after it, so a failed
+#      core-ui publish stops the run before a portal could point at a missing version. Each is
+#      labelled `latest`.
+#
+# The version is an input, not computed here: the caller works it out once (see
+# reusable-maven-publish.yml) so the Maven and npm artifacts of one run carry the same version.
+# The caller grants `packages: write` for a release. A workflow's GITHUB_TOKEN can only
+# write packages of its own organisation; a repository outside the @bdinetwork organisation passes a
+# token that may, as the publish-token secret.
+name: reusable-npm-publish
+
+on:
+  workflow_call:
+    inputs:
+      packages:
+        description: "Space-separated package folders to publish, among them core-ui's"
+        type: string
+        required: true
+      mode:
+        description: "release or dry-run"
+        type: string
+        required: true
+      version:
+        description: "The version to publish: a plain x.y.z, only numbers and dots"
+        type: string
+        required: true
+    secrets:
+      publish-token:
+        description: "A token that may write @bdinetwork packages; defaults to the workflow's GITHUB_TOKEN"
+        required: false
+    outputs:
+      version:
+        description: "The version this run packed, and published unless it was a dry run"
+        value: ${{ jobs.publish.outputs.version }}
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    outputs:
+      version: ${{ inputs.version }}
+    env:
+      MODE: ${{ inputs.mode }}
+      PACKAGES: ${{ inputs.packages }}
+      VERSION: ${{ inputs.version }}
+    steps:
+      - name: Check the inputs
+        run: |
+          set -euo pipefail
+          case "$MODE" in
+            release | dry-run) ;;
+            *) echo "::error::mode must be release or dry-run, got: $MODE"; exit 1 ;;
+          esac
+          # Only numbers and dots, in every mode (TDR-CORE-0092).
+          plain='^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$'
+          [[ "$VERSION" =~ $plain ]] || {
+            echo "::error::refusing version '$VERSION': only a plain x.y.z release is published (TDR-CORE-0092)"
+            exit 1
+          }
+
+      - uses: actions/checkout@v4
+
+      # registry-url and scope write an .npmrc that sends only @bdinetwork to GitHub Packages, so no
+      # other package is ever looked up there; NODE_AUTH_TOKEN is its credential.
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          registry-url: https://npm.pkg.github.com
+          scope: "@bdinetwork"
+
+      - name: Stamp the version and the source repository
+        run: |
+          set -euo pipefail
+          read -ra dirs <<<"$PACKAGES"
+          scripts/publish/npm-prepare.sh --version "$VERSION" --repository "$GITHUB_REPOSITORY" "${dirs[@]}"
+
+      - name: Pack
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/npm-tarballs"
+          mkdir -p "$out"
+          read -ra dirs <<<"$PACKAGES"
+          for dir in "${dirs[@]}"; do
+            if [[ -f "$dir/package-lock.json" ]]; then
+              (cd "$dir" && npm ci --no-audit --no-fund)
+            fi
+            (cd "$dir" && npm pack --pack-destination "$out")
+          done
+
+      - name: Check the tarballs
+        run: scripts/publish/check-npm-tarballs.sh "$RUNNER_TEMP/npm-tarballs" "$VERSION"
+
+      - name: Keep the tarballs
+        uses: actions/upload-artifact@v4
+        with:
+          name: npm-tarballs
+          path: ${{ runner.temp }}/npm-tarballs
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Publish, core-ui first
+        if: inputs.mode != 'dry-run'
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.publish-token || secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          core=() rest=()
+          for tgz in "$RUNNER_TEMP"/npm-tarballs/*.tgz; do
+            if [[ "$(tar -xzOf "$tgz" package/package.json | jq -r .name)" == @bdinetwork/core-ui ]]; then
+              core+=("$tgz")
+            else
+              rest+=("$tgz")
+            fi
+          done
+          if ((${#core[@]} != 1)); then
+            echo "::error::expected exactly one @bdinetwork/core-ui tarball, found ${#core[@]}"
+            exit 1
+          fi
+          for tgz in "${core[@]}" "${rest[@]}"; do
+            npm publish "$tgz" --tag latest
+            echo "Published \`${tgz##*/}\`" >>"$GITHUB_STEP_SUMMARY"
+          done

@@ -1,0 +1,197 @@
+/* The ASR design tokens, declared once for both portals: each portal's main.css
+   imports this file, so a value changed here changes it everywhere. Tailwind
+   @theme syntax, so no package @import may live here (portal-shared has no
+   node_modules; see portal-shared/README.md).
+
+   Values are the Claude Design export (2026-07-15-onboarding) where they sit on
+   Tailwind's scale, and a Tailwind step where the export was near-identical
+   (DESIGN-FEEDBACK items 77-78). The portal ships ONE fixed scheme: light
+   content surfaces + a dark sidebar zone, no light/dark toggle. The PrimeVue
+   preset (asrPreset.ts, next to this file) carries the same values for
+   components. */
+@theme {
+  --font-sans: 'IBM Plex Sans', system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+
+  /* The portal's two breakpoints. Tailwind's stock scale is dropped so a stray
+     `md:` generates no rule and shows up as a build-visible mistake instead of
+     a silent one; `desktop:` and `wide:` are the only responsive prefixes this
+     app has, both written mobile-first.
+     431px because the design prototypes' `mobileWidth` control ranges 320–430px
+     (default 390) — 430px is therefore still a MOBILE canvas, and the desktop
+     layout starts one pixel above that ceiling. 835px is where the design's
+     Tablet frames end and the full participant shell begins. Which surfaces may
+     carry either prefix is TDR-0048. */
+  --breakpoint-*: initial;
+  --breakpoint-desktop: 431px;
+  --breakpoint-wide: 835px;
+
+  /* accent */
+  --color-accent: #2f3ee0;
+  --color-accent-soft: #eef0fe;
+  --color-accent-ring: rgba(47, 62, 224, 0.08);
+  /* Hover steps on the accent, one per zone, taken from the accent link hover
+     the design drops specify for each: #2531b4 in the light participant/public
+     zone, #1f2bb0 in the admin zone. `hover:bg-accent-dark` darkens a solid
+     accent fill in the participant portal, `hover:text-accent-raised` darkens
+     accent-coloured text in the admin portal. Both have use sites, so removing
+     either token leaves that hover painting nothing at all. */
+  --color-accent-dark: #2531b4;
+  --color-accent-raised: #1f2bb0;
+
+  /* content zone: canvas + ink + hairlines */
+  --color-canvas: #f7f8fa;
+  --color-ink: #2b2f3a;
+  --color-ink-secondary: #667085;
+  /* ink-muted is the lightest ink for readable text (4.5:1 on the canvas,
+     WCAG AA). ink-faint is 3:1: disabled text, icons and other non-text marks only. */
+  --color-ink-muted: #6d7280;
+  --color-ink-faint: #8b909e;
+  --color-line: #eceef2;
+  --color-line-soft: #f1f2f5;
+  --color-line-strong: #d8dbe2;
+  /* Surfaces that sit ON the canvas: `surface` is the design's card white,
+     `surface-muted` the neutral chip/well fill — the same #eef0f3 the neutral
+     status chip already uses, so the two cannot drift apart. */
+  --color-surface: #ffffff;
+  --color-surface-muted: #eef0f3;
+  /* The strongest ink, for a selected control on the light content zone (the
+     Settings tab strip). Distinct from `sidebar-ink-active`, which is the dark
+     zone's counterpart. It IS the body ink, referenced rather than restated so
+     the two cannot drift apart. */
+  --color-ink-active: var(--color-ink);
+  /* Error text on the light zone. Reuses the rejected status colour
+     deliberately: one red in the palette, not two that nearly match — which
+     only holds while this references the status token instead of copying it. */
+  --color-danger: var(--color-status-rejected);
+
+  /* sidebar zone (dark, AdminNav) */
+  --color-sidebar: #14161c;
+  --color-sidebar-raised: #23252e;
+  --color-sidebar-ink: #9599a8;
+  --color-sidebar-ink-dim: #7c8091;
+  --color-sidebar-ink-faint: #565a68;
+  --color-sidebar-ink-active: #f4f5f8;
+  /* danger text and its hover wash on a dark surface (the sidebar ramp, the bulk toolbar) */
+  --color-danger-on-dark: #ff8a80;
+  --color-danger-on-dark-soft: #2c1d1d;
+
+  /* request status chips (canonical names, ADR-00004; design "Declined" is
+     our Rejected — see design/DESIGN-FEEDBACK.md) */
+  --color-status-review: #a86400;
+  --color-status-review-soft: #fdf1dd;
+  --color-status-approved: #17864f;
+  --color-status-approved-soft: #e7f5ee;
+  --color-status-rejected: #c33a2e;
+  --color-status-rejected-soft: #fbebe9;
+  /* The quieter red of an error box's supporting line, under a title in
+     status-rejected. */
+  --color-status-rejected-muted: #a1443a;
+  --color-status-sentback: #667085;
+  --color-status-sentback-soft: #eef0f3;
+
+  /* Geometry and type contract from the design export (COMP-786/787). Named
+     radii, size-valued type scale, mono scale and leading/tracking — the
+     counterpart the design has always had but src/ did not, so 36 of 39 .vue
+     files hand-type these as arbitrary Tailwind literals today. This ticket
+     lands the table only; existing literals are swept opportunistically as
+     later tickets touch each file (COMP-786). See design/DESIGN-FEEDBACK.md
+     for every name that diverges from the design's own. */
+
+  /* Semantic radii: a role name over a step of Tailwind's own radius scale
+     (sm 4 · lg 8 · xl 12 · 2xl 16px · full), so the roles share four sizes
+     instead of eight near-identical ones. Never redeclare --radius-sm/-lg/…
+     themselves: that would silently restyle every rounded-sm/-lg site. */
+  --radius-mark: var(--radius-sm);
+  --radius-icon: var(--radius-lg);
+  --radius-control: var(--radius-lg);
+  --radius-tile: var(--radius-lg);
+  --radius-row: var(--radius-xl);
+  --radius-card: var(--radius-xl);
+  --radius-modal: var(--radius-2xl);
+  --radius-pill: calc(infinity * 1px);
+
+  /* The reading column of the request screens above the desktop breakpoint,
+     as `desktop:max-w-content`; below it they run full width. */
+  --container-content: 880px;
+  /* One width for every dialog that asks for a decision or a reason, so no confirm reads cramped beside another. */
+  --container-modal: 40rem;
+
+  /* Elevation, as Tailwind steps: menus and popovers float at shadow-lg,
+     modals at shadow-2xl. The overlay is the sidebar ink at half opacity
+     behind a modal. */
+  --shadow-menu: var(--shadow-lg);
+  --shadow-modal: var(--shadow-2xl);
+  --color-overlay: rgb(20 22 28 / 0.5);
+
+  /* New code uses these semantic radius classes
+     (rounded-mark/-icon/-control/-tile/-row/-card/-modal/-pill), never an
+     arbitrary rounded-[Npx] literal. src/__tests__/comp787Tokens.spec.ts fails
+     closed on a literal outside its documented exception table. */
+
+  /* Size-valued type scale. */
+  --text-hero-title: 44px;
+  --text-confirm-title: 28px;
+  --text-page-title: 26px;
+  --text-detail-title: 24px;
+  --text-modal-title: 19px;
+  --text-body-lg: 15px;
+  --text-panel-title: 15px;
+  --text-body: 14px;
+  --text-lead: 14px;
+  --text-body-sm: 13.5px;
+  --text-meta: 13px;
+  --text-label: 12.5px;
+  --text-note: 12px;
+  --text-hint: 11.5px;
+
+  /* Mono scale. The design names these --mono-*, which is not a Tailwind v4
+     namespace and would generate no utility at all. Landed instead under
+     --text-mono-* (--text-* IS the font-size namespace) so each still
+     compiles to a real text-mono-* utility — see design/DESIGN-FEEDBACK.md. */
+  --text-mono-overline: 12px;
+  --text-mono-ref: 12px;
+  --text-mono-eyebrow: 11px;
+  --text-mono-table-header: 10.5px;
+  --text-mono-chip: 10px;
+
+  /* Leading. */
+  --leading-hero: 1.05;
+  --leading-tight: 1.2;
+  --leading-hint: 1.45;
+  --leading-normal: 1.5;
+  --leading-lead: 1.55;
+  --leading-relaxed: 1.625;
+  --leading-none: 1;
+
+  /* Tracking. */
+  --tracking-title: -0.02em;
+  --tracking-title-tight: -0.025em;
+  --tracking-title-soft: -0.01em;
+  --tracking-mono: 0.08em;
+  --tracking-mono-sm: 0.06em;
+  --tracking-mono-lg: 0.1em;
+  --tracking-mono-xl: 0.14em;
+}
+
+/* Plain CSS custom properties: no Tailwind namespace generates a utility for
+   these (control/spacing dimensions), so they resolve only via arbitrary-value
+   syntax, e.g. `h-(--control-h)`. Declared on :root rather than inside
+   `@theme` so Tailwind never mistakes them for a utility-generating token. */
+:root {
+  --control-h: 40px;
+  --control-h-md: 42px;
+  --control-h-lg: 44px;
+  --control-h-xl: 46px;
+
+  --card-padding: 26px;
+  --panel-padding-x: 24px;
+  --panel-padding-y: 22px;
+  --row-padding-x: 20px;
+
+  --screen-padding: 40px;
+  --screen-padding-y: 36px;
+
+  --sidebar-width: 216px;
+  --aside-width: 300px;
+}

@@ -1,0 +1,2313 @@
+# Fresh-install core baseline. Generated from the current production-context schema; raw PostgreSQL invariants and
+# reference rows omitted by Liquibase's snapshot generator are restored below.
+---
+databaseChangeLog:
+- changeSet:
+    id: core-001-base-schema-1
+    author: COMP-2443
+    changes:
+    - createTable:
+        columns:
+        - column:
+            constraints:
+              nullable: false
+              primaryKey: true
+              primaryKeyName: legal_entity_identifier_pkey
+            name: legal_entity_identifier_id
+            type: UUID
+        - column:
+            constraints:
+              nullable: false
+            name: identifier_uri
+            type: TEXT
+        - column:
+            constraints:
+              nullable: false
+            defaultValue: Pending
+            name: validation_status
+            type: TEXT
+        - column:
+            constraints:
+              nullable: false
+            name: created_at
+            type: TIMESTAMP WITH TIME ZONE
+        - column:
+            name: updated_at
+            type: TIMESTAMP WITH TIME ZONE
+        - column:
+            name: created_by
+            type: UUID
+        - column:
+            name: updated_by
+            type: UUID
+        - column:
+            constraints:
+              nullable: false
+            name: is_deleted
+            type: BOOLEAN
+        tableName: legal_entity_identifier
+- changeSet:
+    id: core-001-base-schema-2
+    author: COMP-2443
+    changes:
+    - createTable:
+        columns:
+        - column:
+            constraints:
+              nullable: false
+              primaryKey: true
+              primaryKeyName: terms_and_conditions_pkey
+            name: terms_and_conditions_id
+            type: UUID
+        - column:
+            constraints:
+              nullable: false
+            name: version
+            type: TEXT
+        - column:
+            constraints:
+              nullable: false
+            name: is_current
+            type: BOOLEAN
+        - column:
+            constraints:
+              nullable: false
+            name: document_id
+            type: UUID
+        - column:
+            constraints:
+              nullable: false
+            name: created_at
+            type: TIMESTAMP WITH TIME ZONE
+        - column:
+            name: updated_at
+            type: TIMESTAMP WITH TIME ZONE
+        - column:
+            name: created_by
+            type: UUID
+        - column:
+            name: updated_by
+            type: UUID
+        - column:
+            constraints:
+              nullable: false
+            name: is_deleted
+            type: BOOLEAN
+        - column:
+            constraints:
+              nullable: false
+            defaultValue: en
+            name: locale
+            type: TEXT
+        tableName: terms_and_conditions
+- changeSet:
+    id: core-001-base-schema-3
+    author: COMP-2443
+    changes:
+    - createTable:
+        columns:
+        - column:
+            constraints:
+              nullable: false
+              primaryKey: true
+              primaryKeyName: onboarding_decision_attribute_pkey
+            name: onboarding_decision_attribute_id
+            type: UUID
+        - column:
+            constraints:
+              nullable: false
+            name: type
+            type: VARCHAR(255)
+        - column:
+            constraints:
+              nullable: false
+            name: created_at
+            type: TIMESTAMP WITH TIME ZONE
+        - column:
+            name: updated_at
+            type: TIMESTAMP WITH TIME ZONE
+        - column:
+            name: created_by
+            type: UUID
+        - column:
+            name: updated_by
+            type: UUID
+        - column:
+            constraints:
+              nullable: false
+            name: is_deleted
+            type: BOOLEAN
+        - column:
+            constraints:
+              nullable: false
+            defaultValue: Pending
+            name: validation_status
+            type: TEXT
+        - column:
+            constraints:
+              nullable: false
+            defaultValueBoolean: false
+            name: is_judgement
+            type: BOOLEAN
+        tableName: onboarding_decision_attribute
+- changeSet:
+    id: core-001-base-schema-4
+    author: COMP-2443
+    changes:
+    - createTable:
+        columns:
+        - column:
+            constraints:
+              nullable: false
+              primaryKey: true
+              primaryKeyName: register_extract_pkey
+            name: register_extract_id
+            type: UUID
+        - column:
+            constraints:
+              nullable: false
+            name: evidence_id
+            type: UUID
+        - column:
+            name: official_name
+            type: TEXT
+        - column:
+            name: address
+            type: TEXT
+        - column:
+            name: registration_end_date
+            type: date
+        - column:
+            constraints:
+              nullable: false
+            name: created_at
+            type: TIMESTAMP WITH TIME ZONE
+        - column:
+            name: updated_at
+            type: TIMESTAMP WITH TIME ZONE
+        - column:
+            name: created_by
+            type: UUID
+        - column:
+            name: updated_by
+            type: UUID
+        - column:
+            constraints:
+              nullable: false
+            name: is_deleted
+            type: BOOLEAN
+        - column:
+            name: alternative_names
+            type: TEXT
+        - column:
+            constraints:
+              nullable: false
+            defaultValueBoolean: true
+            name: entry_found
+            type: BOOLEAN
+        - column:
+            name: registration_number
+            type: TEXT
+        - column:
+            name: statutory_name
+            type: TEXT
+        - column:
+            name: legal_form
+            type: TEXT
+        - column:
+            name: rsin
+            type: TEXT
+        - column:
+            name: establishment_number
+            type: TEXT
+        - column:
+            name: registration_start_date
+            type: date
+        tableName: register_extract
+- changeSet:
+    id: core-001-base-schema-5
+    author: COMP-2443
+    changes:
+    - createTable:
+        columns:
+        - column:
+            constraints:
+              nullable: false
+              primaryKey: true
+              primaryKeyName: onboarding_request_decision_attribute_pkey
+            name: onboarding_request_decision_attribute_id
+            type: UUID
+        - column:
+            constraints:
+              nullable: false
+            name: onboarding_request_id
+            type: UUID
+        - column:
+            constraints:
+              nullable: false
+            name: onboarding_decision_attribute_id
+            type: UUID
+        - column:
+            constraints:
+              nullable: false
+            name: type
+            type: VARCHAR(255)
+        - column:
+            constraints:
+              nullable: false
+            name: live
+            type: BOOLEAN
+        - column:
+            constraints:
+              nullable: false
+            name: created_at
+            type: TIMESTAMP WITH TIME ZONE
+        - column:
+            name: updated_at
+            type: TIMESTAMP WITH TIME ZONE
+        - column:
+            name: created_by
+            type: UUID
+        - column:
+            name: updated_by
+            type: UUID
+        - column:
+            constraints:
+              nullable: false
+            name: is_deleted
+            type: BOOLEAN
+        - column:
+            constraints:
+              nullable: false
+            defaultValueBoolean: false
+            name: is_judgement
+            type: BOOLEAN
+        tableName: onboarding_request_decision_attribute
+- changeSet:
+    id: core-001-base-schema-6
+    author: COMP-2443
+    changes:
+    - createTable:
+        columns:
+        - column:
+            constraints:
+              nullable: false
+              primaryKey: true
+              primaryKeyName: enrichment_run_pkey
+            name: enrichment_run_id
+            type: UUID
+        - column:
+            constraints:
+              nullable: false
+            name: onboarding_request_id
+            type: UUID
+        - column:
+            constraints:
+              nullable: false
+            name: trigger_kind
+            type: TEXT
+        - column:
+            constraints:
+              nullable: false
+            name: status
+            type: TEXT
+        - column:
+            name: failure_reason
+            type: TEXT
+        - column:
+            name: blocked_writes
+            type: JSONB
+        - column:
+            constraints:
+              nullable: false
+            name: created_at
+            type: TIMESTAMP WITH TIME ZONE
+        - column:
+            name: updated_at
+            type: TIMESTAMP WITH TIME ZONE
+        - column:
+            name: created_by
+            type: UUID
+        - column:
+            name: updated_by
+            type: UUID
+        - column:
+            constraints:
+              nullable: false
+            name: is_deleted
+            type: BOOLEAN
+        - column:
+            name: enricher_outcomes
+            type: JSONB
+        tableName: enrichment_run
+- changeSet:
+    id: core-001-base-schema-7
+    author: COMP-2443
+    changes:
+    - createTable:
+        columns:
+        - column:
+            constraints:
+              nullable: false
+              primaryKey: true
+              primaryKeyName: onboarding_note_pkey
+            name: onboarding_note_id
+            type: UUID
+        - column:
+            constraints:
+              nullable: false
+            name: onboarding_request_id
+            type: UUID
+        - column:
+            constraints:
+              nullable: false
+            name: text
+            type: TEXT
+        - column:
+            constraints:
+              nullable: false
+            name: created_at
+            type: TIMESTAMP WITH TIME ZONE
+        - column:
+            name: updated_at
+            type: TIMESTAMP WITH TIME ZONE
+        - column:
+            name: created_by
+            type: UUID
+        - column:
+            name: updated_by
+            type: UUID
+        - column:
+            constraints:
+              nullable: false
+            name: is_deleted
+            type: BOOLEAN
+        tableName: onboarding_note
+- changeSet:
+    id: core-001-base-schema-8
+    author: COMP-2443
+    changes:
+    - createTable:
+        columns:
+        - column:
+            constraints:
+              nullable: false
+              primaryKey: true
+              primaryKeyName: participant_decision_attribute_pkey
+            name: participant_decision_attribute_id
+            type: UUID
+        - column:
+            constraints:
+              nullable: false
+            name: participant_id
+            type: UUID
+        - column:
+            constraints:
+              nullable: false
+            name: onboarding_decision_attribute_id
+            type: UUID
+        - column:
+            constraints:
+              nullable: false
+            name: created_at
+            type: TIMESTAMP WITH TIME ZONE
+        - column:
+            name: updated_at
+            type: TIMESTAMP WITH TIME ZONE
+        - column:
+            name: created_by
+            type: UUID
+        - column:
+            name: updated_by
+            type: UUID
+        - column:
+            constraints:
+              nullable: false
+            name: is_deleted
+            type: BOOLEAN
+        tableName: participant_decision_attribute
+- changeSet:
+    id: core-001-base-schema-9
+    author: COMP-2443
+    changes:
+    - createTable:
+        columns:
+        - column:
+            constraints:
+              nullable: false
+              primaryKey: true
+              primaryKeyName: onboarding_request_legal_entity_identifier_pkey
+            name: onboarding_request_legal_entity_identifier_id
+            type: UUID
+        - column:
+            constraints:
+              nullable: false
+            name: onboarding_request_id
+            type: UUID
+        - column:
+            constraints:
+              nullable: false
+            name: legal_entity_identifier_id
+            type: UUID
+        - column:
+            constraints:
+              nullable: false
+            name: created_at
+            type: TIMESTAMP WITH TIME ZONE
+        - column:
+            name: updated_at
+            type: TIMESTAMP WITH TIME ZONE
+        - column:
+            name: created_by
+            type: UUID
+        - column:
+            name: updated_by
+            type: UUID
+        - column:
+            constraints:
+              nullable: false
+            name: is_deleted
+            type: BOOLEAN
+        tableName: onboarding_request_legal_entity_identifier
+- changeSet:
+    id: core-001-base-schema-10
+    author: COMP-2443
+    changes:
+    - createTable:
+        columns:
+        - column:
+            constraints:
+              nullable: false
+              primaryKey: true
+              primaryKeyName: participant_legal_entity_identifier_pkey
+            name: participant_legal_entity_identifier_id
+            type: UUID
+        - column:
+            constraints:
+              nullable: false
+            name: participant_id
+            type: UUID
+        - column:
+            constraints:
+              nullable: false
+            name: legal_entity_identifier_id
+            type: UUID
+        - column:
+            constraints:
+              nullable: false
+            name: created_at
+            type: TIMESTAMP WITH TIME ZONE
+        - column:
+            name: updated_at
+            type: TIMESTAMP WITH TIME ZONE
+        - column:
+            name: created_by
+            type: UUID
+        - column:
+            name: updated_by
+            type: UUID
+        - column:
+            constraints:
+              nullable: false
+            name: is_deleted
+            type: BOOLEAN
+        tableName: participant_legal_entity_identifier
+- changeSet:
+    id: core-001-base-schema-11
+    author: COMP-2443
+    changes:
+    - createTable:
+        columns:
+        - column:
+            constraints:
+              nullable: false
+              primaryKey: true
+              primaryKeyName: attestation_pkey
+            name: attestation_id
+            type: UUID
+        - column:
+            constraints:
+              nullable: false
+            name: evidence_id
+            type: UUID
+        - column:
+            name: legal_entity_identifier_id
+            type: UUID
+        - column:
+            name: onboarding_decision_attribute_id
+            type: UUID
+        - column:
+            constraints:
+              nullable: false
+            name: attestation_type
+            type: TEXT
+        - column:
+            constraints:
+              nullable: false
+            name: created_at
+            type: TIMESTAMP WITH TIME ZONE
+        - column:
+            name: updated_at
+            type: TIMESTAMP WITH TIME ZONE
+        - column:
+            name: created_by
+            type: UUID
+        - column:
+            name: updated_by
+            type: UUID
+        - column:
+            constraints:
+              nullable: false
+            name: is_deleted
+            type: BOOLEAN
+        tableName: attestation
+- changeSet:
+    id: core-001-base-schema-12
+    author: COMP-2443
+    changes:
+    - createTable:
+        columns:
+        - column:
+            constraints:
+              nullable: false
+              primaryKey: true
+              primaryKeyName: evidence_pkey
+            name: evidence_id
+            type: UUID
+        - column:
+            constraints:
+              nullable: false
+            name: validation_status
+            type: TEXT
+        - column:
+            constraints:
+              nullable: false
+            name: created_at
+            type: TIMESTAMP WITH TIME ZONE
+        - column:
+            name: updated_at
+            type: TIMESTAMP WITH TIME ZONE
+        - column:
+            name: created_by
+            type: UUID
+        - column:
+            name: updated_by
+            type: UUID
+        - column:
+            constraints:
+              nullable: false
+            name: is_deleted
+            type: BOOLEAN
+        - column:
+            constraints:
+              nullable: false
+            name: source
+            type: TEXT
+        - column:
+            name: type
+            type: TEXT
+        - column:
+            name: reason
+            type: TEXT
+        - column:
+            name: terms_and_conditions_signature_id
+            type: UUID
+        - column:
+            name: superseded_at
+            type: TIMESTAMP WITH TIME ZONE
+        - column:
+            name: superseded_by_evidence_id
+            type: UUID
+        - column:
+            name: examined_evidence_id
+            type: UUID
+        - column:
+            name: reason_code
+            type: TEXT
+        tableName: evidence
+- changeSet:
+    id: core-001-base-schema-13
+    author: COMP-2443
+    changes:
+    - createTable:
+        columns:
+        - column:
+            constraints:
+              nullable: false
+              primaryKey: true
+              primaryKeyName: onboarding_request_pkey
+            name: request_id
+            type: UUID
+        - column:
+            name: participant_id
+            type: UUID
+        - column:
+            name: applicant_user_id
+            type: UUID
+        - column:
+            name: applicant_email
+            type: TEXT
+        - column:
+            name: applicant_name
+            type: TEXT
+        - column:
+            name: legal_name
+            type: TEXT
+        - column:
+            name: postal_code
+            type: TEXT
+        - column:
+            name: city
+            type: TEXT
+        - column:
+            name: country_code
+            type: TEXT
+        - column:
+            name: intake_country
+            type: TEXT
+        - column:
+            constraints:
+              nullable: false
+            name: status
+            type: TEXT
+        - column:
+            name: submitted_at
+            type: TIMESTAMP WITH TIME ZONE
+        - column:
+            name: reviewed_at
+            type: TIMESTAMP WITH TIME ZONE
+        - column:
+            name: reviewed_by
+            type: UUID
+        - column:
+            constraints:
+              nullable: false
+            name: created_at
+            type: TIMESTAMP WITH TIME ZONE
+        - column:
+            name: updated_at
+            type: TIMESTAMP WITH TIME ZONE
+        - column:
+            name: created_by
+            type: UUID
+        - column:
+            name: updated_by
+            type: UUID
+        - column:
+            constraints:
+              nullable: false
+            name: is_deleted
+            type: BOOLEAN
+        - column:
+            name: last_decision_note
+            type: TEXT
+        - column:
+            name: applicant_locale
+            type: TEXT
+        - column:
+            name: street
+            type: TEXT
+        - column:
+            name: house_number
+            type: TEXT
+        - column:
+            name: addition
+            type: TEXT
+        - column:
+            name: flagged_at
+            type: TIMESTAMP WITH TIME ZONE
+        - column:
+            name: flagged_by
+            type: UUID
+        - column:
+            name: flagged_reason
+            type: TEXT
+        - column:
+            name: last_reminder_at
+            type: TIMESTAMP WITH TIME ZONE
+        - column:
+            name: last_reminder_by
+            type: UUID
+        - column:
+            name: representative_role
+            type: TEXT
+        - column:
+            name: representative_phone
+            type: TEXT
+        - column:
+            name: website
+            type: TEXT
+        - column:
+            name: last_decided_at
+            type: TIMESTAMP WITH TIME ZONE
+        - column:
+            constraints:
+              nullable: false
+            defaultValueBoolean: false
+            name: awaiting_holder_confirmation
+            type: BOOLEAN
+        - column:
+            name: cancellation_reason
+            type: TEXT
+        tableName: onboarding_request
+- changeSet:
+    id: core-001-base-schema-14
+    author: COMP-2443
+    changes:
+    - createTable:
+        columns:
+        - column:
+            constraints:
+              nullable: false
+              primaryKey: true
+              primaryKeyName: background_task_pkey
+            name: background_task_id
+            type: UUID
+        - column:
+            constraints:
+              nullable: false
+            name: kind
+            type: TEXT
+        - column:
+            constraints:
+              nullable: false
+            name: label
+            type: TEXT
+        - column:
+            constraints:
+              nullable: false
+            name: total
+            type: INTEGER
+        - column:
+            constraints:
+              nullable: false
+            name: owner_sub
+            type: UUID
+        - column:
+            constraints:
+              nullable: false
+            name: state
+            type: TEXT
+        - column:
+            name: outcome_key
+            type: TEXT
+        - column:
+            name: outcome_params
+            type: JSONB
+        - column:
+            constraints:
+              nullable: false
+            name: started_at
+            type: TIMESTAMP WITH TIME ZONE
+        - column:
+            name: finished_at
+            type: TIMESTAMP WITH TIME ZONE
+        tableName: background_task
+- changeSet:
+    id: core-001-base-schema-15
+    author: COMP-2443
+    changes:
+    - createTable:
+        columns:
+        - column:
+            constraints:
+              nullable: false
+              primaryKey: true
+              primaryKeyName: audit_record_pkey
+            name: audit_record_id
+            type: UUID
+        - column:
+            constraints:
+              nullable: false
+            name: entity_type
+            type: TEXT
+        - column:
+            constraints:
+              nullable: false
+            name: entity_key
+            type: TEXT
+        - column:
+            constraints:
+              nullable: false
+            name: action
+            type: TEXT
+        - column:
+            name: performed_by
+            type: TEXT
+        - column:
+            constraints:
+              nullable: false
+            name: created_at
+            type: TIMESTAMP WITH TIME ZONE
+        - column:
+            name: payload
+            type: JSONB
+        - column:
+            name: reason
+            type: TEXT
+        - column:
+            name: actor_role
+            type: TEXT
+        tableName: audit_record
+- changeSet:
+    id: core-001-base-schema-16
+    author: COMP-2443
+    changes:
+    - createTable:
+        columns:
+        - column:
+            constraints:
+              nullable: false
+              primaryKey: true
+              primaryKeyName: document_type_pkey
+            name: document_type_id
+            type: UUID
+        - column:
+            constraints:
+              nullable: false
+            name: code
+            type: VARCHAR(64)
+        - column:
+            constraints:
+              nullable: false
+            name: name
+            type: TEXT
+        - column:
+            constraints:
+              nullable: false
+            name: expiry_policy
+            type: TEXT
+        - column:
+            constraints:
+              nullable: false
+            defaultValueBoolean: true
+            name: active
+            type: BOOLEAN
+        - column:
+            constraints:
+              nullable: false
+            defaultValueNumeric: 0
+            name: sort_order
+            type: INTEGER
+        - column:
+            constraints:
+              nullable: false
+            defaultValueComputed: now()
+            name: created_at
+            type: TIMESTAMP WITH TIME ZONE
+        - column:
+            name: updated_at
+            type: TIMESTAMP WITH TIME ZONE
+        - column:
+            name: created_by
+            type: UUID
+        - column:
+            name: updated_by
+            type: UUID
+        - column:
+            constraints:
+              nullable: false
+            defaultValueBoolean: false
+            name: is_deleted
+            type: BOOLEAN
+        tableName: document_type
+- changeSet:
+    id: core-001-base-schema-17
+    author: COMP-2443
+    changes:
+    - createTable:
+        columns:
+        - column:
+            constraints:
+              nullable: false
+              primaryKey: true
+              primaryKeyName: document_type_attestation_pkey
+            name: rule_id
+            type: UUID
+        - column:
+            constraints:
+              nullable: false
+            name: document_type_code
+            type: VARCHAR(64)
+        - column:
+            constraints:
+              nullable: false
+            name: attestation_type
+            type: TEXT
+        - column:
+            constraints:
+              nullable: false
+            name: target_attribute
+            type: TEXT
+        - column:
+            constraints:
+              nullable: false
+            defaultValueComputed: now()
+            name: created_at
+            type: TIMESTAMP WITH TIME ZONE
+        - column:
+            name: updated_at
+            type: TIMESTAMP WITH TIME ZONE
+        - column:
+            name: created_by
+            type: UUID
+        - column:
+            name: updated_by
+            type: UUID
+        - column:
+            constraints:
+              nullable: false
+            defaultValueBoolean: false
+            name: is_deleted
+            type: BOOLEAN
+        tableName: document_type_attestation
+- changeSet:
+    id: core-001-base-schema-18
+    author: COMP-2443
+    changes:
+    - createTable:
+        columns:
+        - column:
+            constraints:
+              nullable: false
+              primaryKey: true
+              primaryKeyName: document_pkey
+            name: document_id
+            type: UUID
+        - column:
+            name: document_type_code
+            type: TEXT
+        - column:
+            constraints:
+              nullable: false
+            name: content_type
+            type: TEXT
+        - column:
+            constraints:
+              nullable: false
+            name: file_name
+            type: TEXT
+        - column:
+            constraints:
+              nullable: false
+            name: size_bytes
+            type: BIGINT
+        - column:
+            name: expiry_date
+            type: date
+        - column:
+            constraints:
+              nullable: false
+            name: created_at
+            type: TIMESTAMP WITH TIME ZONE
+        - column:
+            name: updated_at
+            type: TIMESTAMP WITH TIME ZONE
+        - column:
+            name: created_by
+            type: UUID
+        - column:
+            name: updated_by
+            type: UUID
+        - column:
+            constraints:
+              nullable: false
+            name: is_deleted
+            type: BOOLEAN
+        tableName: document
+- changeSet:
+    id: core-001-base-schema-19
+    author: COMP-2443
+    changes:
+    - createTable:
+        columns:
+        - column:
+            constraints:
+              nullable: false
+              primaryKey: true
+              primaryKeyName: contact_pkey
+            name: contact_id
+            type: UUID
+        - column:
+            constraints:
+              nullable: false
+            name: legal_entity_id
+            type: UUID
+        - column:
+            constraints:
+              nullable: false
+            name: contact_type
+            type: TEXT
+        - column:
+            name: other_contact
+            type: TEXT
+        - column:
+            name: full_name
+            type: TEXT
+        - column:
+            name: email
+            type: TEXT
+        - column:
+            name: phone
+            type: TEXT
+        - column:
+            constraints:
+              nullable: false
+            name: created_at
+            type: TIMESTAMP WITH TIME ZONE
+        - column:
+            name: updated_at
+            type: TIMESTAMP WITH TIME ZONE
+        - column:
+            name: created_by
+            type: UUID
+        - column:
+            name: updated_by
+            type: UUID
+        - column:
+            constraints:
+              nullable: false
+            name: is_deleted
+            type: BOOLEAN
+        - column:
+            name: keycloak_user_id
+            type: UUID
+        tableName: contact
+- changeSet:
+    id: core-001-base-schema-20
+    author: COMP-2443
+    changes:
+    - createTable:
+        columns:
+        - column:
+            constraints:
+              nullable: false
+              primaryKey: true
+              primaryKeyName: participant_pkey
+            name: participant_id
+            type: UUID
+        - column:
+            name: keycloak_organization_id
+            type: UUID
+        - column:
+            name: owner_user_id
+            type: UUID
+        - column:
+            constraints:
+              nullable: false
+            name: status
+            type: TEXT
+        - column:
+            constraints:
+              nullable: false
+            name: created_at
+            type: TIMESTAMP WITH TIME ZONE
+        - column:
+            name: updated_at
+            type: TIMESTAMP WITH TIME ZONE
+        - column:
+            name: created_by
+            type: UUID
+        - column:
+            name: updated_by
+            type: UUID
+        - column:
+            constraints:
+              nullable: false
+            name: is_deleted
+            type: BOOLEAN
+        - column:
+            name: profile_attributes
+            type: JSONB
+        - column:
+            name: admitted_at
+            type: TIMESTAMP WITH TIME ZONE
+        tableName: participant
+- changeSet:
+    id: core-001-base-schema-21
+    author: COMP-2443
+    changes:
+    - createTable:
+        columns:
+        - column:
+            constraints:
+              nullable: false
+              primaryKey: true
+              primaryKeyName: participant_profile_attribute_schema_pkey
+            name: participant_profile_attribute_schema_id
+            type: UUID
+        - column:
+            constraints:
+              nullable: false
+            name: attribute_key
+            type: TEXT
+        - column:
+            constraints:
+              nullable: false
+            name: label
+            type: TEXT
+        - column:
+            constraints:
+              nullable: false
+            name: value_type
+            type: TEXT
+        - column:
+            name: allowed_values
+            type: JSONB
+        - column:
+            constraints:
+              nullable: false
+            name: closed
+            type: BOOLEAN
+        - column:
+            constraints:
+              nullable: false
+            name: created_at
+            type: TIMESTAMP WITH TIME ZONE
+        - column:
+            name: updated_at
+            type: TIMESTAMP WITH TIME ZONE
+        - column:
+            name: created_by
+            type: UUID
+        - column:
+            name: updated_by
+            type: UUID
+        - column:
+            constraints:
+              nullable: false
+            name: is_deleted
+            type: BOOLEAN
+        tableName: participant_profile_attribute_schema
+- changeSet:
+    id: core-001-base-schema-22
+    author: COMP-2443
+    changes:
+    - createTable:
+        columns:
+        - column:
+            constraints:
+              nullable: false
+              primaryKey: true
+              primaryKeyName: system_pkey
+            name: system_id
+            type: UUID
+        - column:
+            constraints:
+              nullable: false
+            name: participant_id
+            type: UUID
+        - column:
+            name: name
+            type: TEXT
+        - column:
+            name: keycloak_client_id
+            type: UUID
+        - column:
+            constraints:
+              nullable: false
+            name: created_at
+            type: TIMESTAMP WITH TIME ZONE
+        - column:
+            name: updated_at
+            type: TIMESTAMP WITH TIME ZONE
+        - column:
+            name: created_by
+            type: UUID
+        - column:
+            name: updated_by
+            type: UUID
+        - column:
+            constraints:
+              nullable: false
+            name: is_deleted
+            type: BOOLEAN
+        - column:
+            name: note
+            type: TEXT
+        tableName: system
+- changeSet:
+    id: core-001-base-schema-23
+    author: COMP-2443
+    changes:
+    - addUniqueConstraint:
+        columnNames: evidence_id
+        constraintName: register_extract_evidence_id_key
+        tableName: register_extract
+- changeSet:
+    id: core-001-base-schema-24
+    author: COMP-2443
+    changes:
+    - createIndex:
+        columns:
+        - column:
+            name: onboarding_request_id
+        indexName: idx_onboarding_request_decision_attribute_request
+        tableName: onboarding_request_decision_attribute
+        using: btree
+- changeSet:
+    id: core-001-base-schema-25
+    author: COMP-2443
+    changes:
+    - createIndex:
+        columns:
+        - column:
+            name: onboarding_decision_attribute_id
+        indexName: idx_onboarding_request_decision_attribute_attribute
+        tableName: onboarding_request_decision_attribute
+        using: btree
+- changeSet:
+    id: core-001-base-schema-26
+    author: COMP-2443
+    changes:
+    - createIndex:
+        columns:
+        - column:
+            name: onboarding_request_id
+        - column:
+            name: created_at
+        indexName: idx_enrichment_run_request_created
+        tableName: enrichment_run
+        using: btree
+- changeSet:
+    id: core-001-base-schema-27
+    author: COMP-2443
+    changes:
+    - createIndex:
+        columns:
+        - column:
+            name: onboarding_request_id
+        indexName: idx_onboarding_note_request
+        tableName: onboarding_note
+        using: btree
+- changeSet:
+    id: core-001-base-schema-28
+    author: COMP-2443
+    changes:
+    - createIndex:
+        columns:
+        - column:
+            name: onboarding_decision_attribute_id
+        indexName: idx_participant_decision_attribute_attribute
+        tableName: participant_decision_attribute
+        using: btree
+- changeSet:
+    id: core-001-base-schema-29
+    author: COMP-2443
+    changes:
+    - createIndex:
+        columns:
+        - column:
+            name: participant_id
+        indexName: idx_participant_decision_attribute_participant
+        tableName: participant_decision_attribute
+        using: btree
+- changeSet:
+    id: core-001-base-schema-30
+    author: COMP-2443
+    changes:
+    - createIndex:
+        columns:
+        - column:
+            name: onboarding_request_id
+        indexName: idx_onboarding_request_legal_entity_identifier_request
+        tableName: onboarding_request_legal_entity_identifier
+        using: btree
+- changeSet:
+    id: core-001-base-schema-31
+    author: COMP-2443
+    changes:
+    - createIndex:
+        columns:
+        - column:
+            name: legal_entity_identifier_id
+        indexName: idx_onboarding_request_legal_entity_identifier_identifier
+        tableName: onboarding_request_legal_entity_identifier
+        using: btree
+- changeSet:
+    id: core-001-base-schema-32
+    author: COMP-2443
+    changes:
+    - createIndex:
+        columns:
+        - column:
+            name: participant_id
+        indexName: idx_participant_legal_entity_identifier_participant
+        tableName: participant_legal_entity_identifier
+        using: btree
+- changeSet:
+    id: core-001-base-schema-33
+    author: COMP-2443
+    changes:
+    - createIndex:
+        columns:
+        - column:
+            name: legal_entity_identifier_id
+        indexName: idx_participant_legal_entity_identifier_identifier
+        tableName: participant_legal_entity_identifier
+        using: btree
+- changeSet:
+    id: core-001-base-schema-34
+    author: COMP-2443
+    changes:
+    - createIndex:
+        columns:
+        - column:
+            name: legal_entity_identifier_id
+        indexName: idx_attestation_legal_entity_identifier
+        tableName: attestation
+        using: btree
+- changeSet:
+    id: core-001-base-schema-35
+    author: COMP-2443
+    changes:
+    - createIndex:
+        columns:
+        - column:
+            name: onboarding_decision_attribute_id
+        indexName: idx_attestation_onboarding_decision_attribute
+        tableName: attestation
+        using: btree
+- changeSet:
+    id: core-001-base-schema-36
+    author: COMP-2443
+    changes:
+    - addUniqueConstraint:
+        columnNames: evidence_id, legal_entity_identifier_id, attestation_type
+        constraintName: uq_attestation_legal_entity_identifier
+        tableName: attestation
+- changeSet:
+    id: core-001-base-schema-37
+    author: COMP-2443
+    changes:
+    - addUniqueConstraint:
+        columnNames: evidence_id, onboarding_decision_attribute_id, attestation_type
+        constraintName: uq_attestation_onboarding_decision_attribute
+        tableName: attestation
+- changeSet:
+    id: core-001-base-schema-38
+    author: COMP-2443
+    changes:
+    - createIndex:
+        columns:
+        - column:
+            name: owner_sub
+        - column:
+            name: started_at
+        indexName: ix_background_task_owner_started
+        tableName: background_task
+        using: btree
+- changeSet:
+    id: core-001-base-schema-39
+    author: COMP-2443
+    changes:
+    - createIndex:
+        columns:
+        - column:
+            name: entity_type
+        - column:
+            name: entity_key
+        - column:
+            descending: true
+            name: created_at
+        indexName: idx_audit_record_entity
+        tableName: audit_record
+        using: btree
+- changeSet:
+    id: core-001-base-schema-40
+    author: COMP-2443
+    changes:
+    - addUniqueConstraint:
+        columnNames: code
+        constraintName: uq_document_type_code
+        tableName: document_type
+- changeSet:
+    id: core-001-base-schema-41
+    author: COMP-2443
+    changes:
+    - createIndex:
+        columns:
+        - column:
+            name: document_type_code
+        indexName: ix_doc_type_attestation_doc_type
+        tableName: document_type_attestation
+        using: btree
+- changeSet:
+    id: core-001-base-schema-42
+    author: COMP-2443
+    changes:
+    - addUniqueConstraint:
+        columnNames: document_type_code, attestation_type, target_attribute
+        constraintName: uq_doc_type_attestation
+        tableName: document_type_attestation
+- changeSet:
+    id: core-001-base-schema-43
+    author: COMP-2443
+    changes:
+    - createIndex:
+        columns:
+        - column:
+            name: document_type_code
+        indexName: ix_document_document_type_code
+        tableName: document
+        using: btree
+- changeSet:
+    id: core-001-base-schema-44
+    author: COMP-2443
+    changes:
+    - addUniqueConstraint:
+        columnNames: keycloak_organization_id
+        constraintName: participant_keycloak_organization_id_key
+        tableName: participant
+- changeSet:
+    id: core-001-base-schema-45
+    author: COMP-2443
+    changes:
+    - addUniqueConstraint:
+        columnNames: attribute_key
+        constraintName: participant_profile_attribute_schema_attribute_key_key
+        tableName: participant_profile_attribute_schema
+- changeSet:
+    id: core-001-base-schema-46
+    author: COMP-2443
+    changes:
+    - addUniqueConstraint:
+        columnNames: keycloak_client_id
+        constraintName: system_keycloak_client_id_key
+        tableName: system
+- changeSet:
+    id: core-001-base-schema-47
+    author: COMP-2443
+    changes:
+    - createTable:
+        columns:
+        - column:
+            constraints:
+              nullable: false
+              primaryKey: true
+              primaryKeyName: legal_entity_pkey
+            name: legal_entity_id
+            type: UUID
+        - column:
+            constraints:
+              nullable: false
+            name: participant_id
+            type: UUID
+        - column:
+            name: primary_legal_name
+            type: TEXT
+        - column:
+            name: postal_code
+            type: TEXT
+        - column:
+            name: city
+            type: TEXT
+        - column:
+            name: country_code
+            type: TEXT
+        - column:
+            constraints:
+              nullable: false
+            name: verified
+            type: BOOLEAN
+        - column:
+            constraints:
+              nullable: false
+            name: created_at
+            type: TIMESTAMP WITH TIME ZONE
+        - column:
+            name: updated_at
+            type: TIMESTAMP WITH TIME ZONE
+        - column:
+            name: created_by
+            type: UUID
+        - column:
+            name: updated_by
+            type: UUID
+        - column:
+            constraints:
+              nullable: false
+            name: is_deleted
+            type: BOOLEAN
+        - column:
+            name: street
+            type: TEXT
+        - column:
+            name: house_number
+            type: TEXT
+        - column:
+            name: addition
+            type: TEXT
+        tableName: legal_entity
+- changeSet:
+    id: core-001-base-schema-48
+    author: COMP-2443
+    changes:
+    - createTable:
+        columns:
+        - column:
+            constraints:
+              nullable: false
+              primaryKey: true
+              primaryKeyName: lei_scheme_keycloak_pending_pkey
+            name: keycloak_organization_id
+            type: UUID
+        tableName: lei_scheme_keycloak_pending
+- changeSet:
+    id: core-001-base-schema-49
+    author: COMP-2443
+    changes:
+    - createTable:
+        columns:
+        - column:
+            constraints:
+              nullable: false
+              primaryKey: true
+              primaryKeyName: terms_and_conditions_signature_pkey
+            name: terms_and_conditions_signature_id
+            type: UUID
+        - column:
+            constraints:
+              nullable: false
+            name: terms_and_conditions_id
+            type: UUID
+        - column:
+            constraints:
+              nullable: false
+            name: signer_user_id
+            type: UUID
+        - column:
+            constraints:
+              nullable: false
+            name: created_at
+            type: TIMESTAMP WITH TIME ZONE
+        - column:
+            name: updated_at
+            type: TIMESTAMP WITH TIME ZONE
+        - column:
+            name: created_by
+            type: UUID
+        - column:
+            name: updated_by
+            type: UUID
+        - column:
+            constraints:
+              nullable: false
+            name: is_deleted
+            type: BOOLEAN
+        tableName: terms_and_conditions_signature
+- changeSet:
+    id: core-001-base-schema-50
+    author: COMP-2443
+    changes:
+    - addForeignKeyConstraint:
+        baseColumnNames: evidence_id
+        baseTableName: attestation
+        constraintName: fk_attestation_evidence
+        deferrable: false
+        initiallyDeferred: false
+        onDelete: NO ACTION
+        onUpdate: NO ACTION
+        referencedColumnNames: evidence_id
+        referencedTableName: evidence
+        validate: true
+- changeSet:
+    id: core-001-base-schema-51
+    author: COMP-2443
+    changes:
+    - addForeignKeyConstraint:
+        baseColumnNames: legal_entity_identifier_id
+        baseTableName: attestation
+        constraintName: fk_attestation_legal_entity_identifier
+        deferrable: false
+        initiallyDeferred: false
+        onDelete: NO ACTION
+        onUpdate: NO ACTION
+        referencedColumnNames: legal_entity_identifier_id
+        referencedTableName: legal_entity_identifier
+        validate: true
+- changeSet:
+    id: core-001-base-schema-52
+    author: COMP-2443
+    changes:
+    - addForeignKeyConstraint:
+        baseColumnNames: onboarding_decision_attribute_id
+        baseTableName: attestation
+        constraintName: fk_attestation_onboarding_decision_attribute
+        deferrable: false
+        initiallyDeferred: false
+        onDelete: NO ACTION
+        onUpdate: NO ACTION
+        referencedColumnNames: onboarding_decision_attribute_id
+        referencedTableName: onboarding_decision_attribute
+        validate: true
+- changeSet:
+    id: core-001-base-schema-53
+    author: COMP-2443
+    changes:
+    - addForeignKeyConstraint:
+        baseColumnNames: legal_entity_id
+        baseTableName: contact
+        constraintName: fk_contact_legal_entity
+        deferrable: false
+        initiallyDeferred: false
+        onDelete: NO ACTION
+        onUpdate: NO ACTION
+        referencedColumnNames: legal_entity_id
+        referencedTableName: legal_entity
+        validate: true
+- changeSet:
+    id: core-001-base-schema-54
+    author: COMP-2443
+    changes:
+    - addForeignKeyConstraint:
+        baseColumnNames: document_type_code
+        baseTableName: document_type_attestation
+        constraintName: fk_doc_type_attestation_doc_type
+        deferrable: false
+        initiallyDeferred: false
+        onDelete: NO ACTION
+        onUpdate: NO ACTION
+        referencedColumnNames: code
+        referencedTableName: document_type
+        validate: true
+- changeSet:
+    id: core-001-base-schema-55
+    author: COMP-2443
+    changes:
+    - addForeignKeyConstraint:
+        baseColumnNames: document_type_code
+        baseTableName: document
+        constraintName: fk_document_document_type
+        deferrable: false
+        initiallyDeferred: false
+        onDelete: NO ACTION
+        onUpdate: NO ACTION
+        referencedColumnNames: code
+        referencedTableName: document_type
+        validate: true
+- changeSet:
+    id: core-001-base-schema-56
+    author: COMP-2443
+    changes:
+    - addForeignKeyConstraint:
+        baseColumnNames: onboarding_request_id
+        baseTableName: enrichment_run
+        constraintName: fk_enrichment_run_onboarding_request
+        deferrable: false
+        initiallyDeferred: false
+        onDelete: NO ACTION
+        onUpdate: NO ACTION
+        referencedColumnNames: request_id
+        referencedTableName: onboarding_request
+        validate: true
+- changeSet:
+    id: core-001-base-schema-57
+    author: COMP-2443
+    changes:
+    - addForeignKeyConstraint:
+        baseColumnNames: terms_and_conditions_signature_id
+        baseTableName: evidence
+        constraintName: fk_evidence_tc_signature
+        deferrable: false
+        initiallyDeferred: false
+        onDelete: NO ACTION
+        onUpdate: NO ACTION
+        referencedColumnNames: terms_and_conditions_signature_id
+        referencedTableName: terms_and_conditions_signature
+        validate: true
+- changeSet:
+    id: core-001-base-schema-58
+    author: COMP-2443
+    changes:
+    - addForeignKeyConstraint:
+        baseColumnNames: participant_id
+        baseTableName: legal_entity
+        constraintName: fk_legal_entity_participant
+        deferrable: false
+        initiallyDeferred: false
+        onDelete: NO ACTION
+        onUpdate: NO ACTION
+        referencedColumnNames: participant_id
+        referencedTableName: participant
+        validate: true
+- changeSet:
+    id: core-001-base-schema-59
+    author: COMP-2443
+    changes:
+    - addForeignKeyConstraint:
+        baseColumnNames: onboarding_request_id
+        baseTableName: onboarding_note
+        constraintName: fk_onboarding_note_request
+        deferrable: false
+        initiallyDeferred: false
+        onDelete: NO ACTION
+        onUpdate: NO ACTION
+        referencedColumnNames: request_id
+        referencedTableName: onboarding_request
+        validate: true
+- changeSet:
+    id: core-001-base-schema-60
+    author: COMP-2443
+    changes:
+    - addForeignKeyConstraint:
+        baseColumnNames: participant_id
+        baseTableName: onboarding_request
+        constraintName: fk_onboarding_participant
+        deferrable: false
+        initiallyDeferred: false
+        onDelete: NO ACTION
+        onUpdate: NO ACTION
+        referencedColumnNames: participant_id
+        referencedTableName: participant
+        validate: true
+- changeSet:
+    id: core-001-base-schema-61
+    author: COMP-2443
+    changes:
+    - addForeignKeyConstraint:
+        baseColumnNames: onboarding_decision_attribute_id
+        baseTableName: onboarding_request_decision_attribute
+        constraintName: fk_onboarding_request_decision_attribute_attribute
+        deferrable: false
+        initiallyDeferred: false
+        onDelete: NO ACTION
+        onUpdate: NO ACTION
+        referencedColumnNames: onboarding_decision_attribute_id
+        referencedTableName: onboarding_decision_attribute
+        validate: true
+- changeSet:
+    id: core-001-base-schema-62
+    author: COMP-2443
+    changes:
+    - addForeignKeyConstraint:
+        baseColumnNames: onboarding_request_id
+        baseTableName: onboarding_request_decision_attribute
+        constraintName: fk_onboarding_request_decision_attribute_request
+        deferrable: false
+        initiallyDeferred: false
+        onDelete: NO ACTION
+        onUpdate: NO ACTION
+        referencedColumnNames: request_id
+        referencedTableName: onboarding_request
+        validate: true
+- changeSet:
+    id: core-001-base-schema-63
+    author: COMP-2443
+    changes:
+    - addForeignKeyConstraint:
+        baseColumnNames: legal_entity_identifier_id
+        baseTableName: onboarding_request_legal_entity_identifier
+        constraintName: fk_onboarding_request_legal_entity_identifier_identifier
+        deferrable: false
+        initiallyDeferred: false
+        onDelete: CASCADE
+        onUpdate: NO ACTION
+        referencedColumnNames: legal_entity_identifier_id
+        referencedTableName: legal_entity_identifier
+        validate: true
+- changeSet:
+    id: core-001-base-schema-64
+    author: COMP-2443
+    changes:
+    - addForeignKeyConstraint:
+        baseColumnNames: onboarding_request_id
+        baseTableName: onboarding_request_legal_entity_identifier
+        constraintName: fk_onboarding_request_legal_entity_identifier_request
+        deferrable: false
+        initiallyDeferred: false
+        onDelete: NO ACTION
+        onUpdate: NO ACTION
+        referencedColumnNames: request_id
+        referencedTableName: onboarding_request
+        validate: true
+- changeSet:
+    id: core-001-base-schema-65
+    author: COMP-2443
+    changes:
+    - addForeignKeyConstraint:
+        baseColumnNames: onboarding_decision_attribute_id
+        baseTableName: participant_decision_attribute
+        constraintName: fk_participant_decision_attribute_attribute
+        deferrable: false
+        initiallyDeferred: false
+        onDelete: NO ACTION
+        onUpdate: NO ACTION
+        referencedColumnNames: onboarding_decision_attribute_id
+        referencedTableName: onboarding_decision_attribute
+        validate: true
+- changeSet:
+    id: core-001-base-schema-66
+    author: COMP-2443
+    changes:
+    - addForeignKeyConstraint:
+        baseColumnNames: participant_id
+        baseTableName: participant_decision_attribute
+        constraintName: fk_participant_decision_attribute_participant
+        deferrable: false
+        initiallyDeferred: false
+        onDelete: NO ACTION
+        onUpdate: NO ACTION
+        referencedColumnNames: participant_id
+        referencedTableName: participant
+        validate: true
+- changeSet:
+    id: core-001-base-schema-67
+    author: COMP-2443
+    changes:
+    - addForeignKeyConstraint:
+        baseColumnNames: legal_entity_identifier_id
+        baseTableName: participant_legal_entity_identifier
+        constraintName: fk_participant_legal_entity_identifier_identifier
+        deferrable: false
+        initiallyDeferred: false
+        onDelete: CASCADE
+        onUpdate: NO ACTION
+        referencedColumnNames: legal_entity_identifier_id
+        referencedTableName: legal_entity_identifier
+        validate: true
+- changeSet:
+    id: core-001-base-schema-68
+    author: COMP-2443
+    changes:
+    - addForeignKeyConstraint:
+        baseColumnNames: participant_id
+        baseTableName: participant_legal_entity_identifier
+        constraintName: fk_participant_legal_entity_identifier_participant
+        deferrable: false
+        initiallyDeferred: false
+        onDelete: NO ACTION
+        onUpdate: NO ACTION
+        referencedColumnNames: participant_id
+        referencedTableName: participant
+        validate: true
+- changeSet:
+    id: core-001-base-schema-69
+    author: COMP-2443
+    changes:
+    - addForeignKeyConstraint:
+        baseColumnNames: evidence_id
+        baseTableName: register_extract
+        constraintName: fk_register_extract_evidence
+        deferrable: false
+        initiallyDeferred: false
+        onDelete: NO ACTION
+        onUpdate: NO ACTION
+        referencedColumnNames: evidence_id
+        referencedTableName: evidence
+        validate: true
+- changeSet:
+    id: core-001-base-schema-70
+    author: COMP-2443
+    changes:
+    - addForeignKeyConstraint:
+        baseColumnNames: participant_id
+        baseTableName: system
+        constraintName: fk_system_participant
+        deferrable: false
+        initiallyDeferred: false
+        onDelete: NO ACTION
+        onUpdate: NO ACTION
+        referencedColumnNames: participant_id
+        referencedTableName: participant
+        validate: true
+- changeSet:
+    id: core-001-base-schema-71
+    author: COMP-2443
+    changes:
+    - addForeignKeyConstraint:
+        baseColumnNames: terms_and_conditions_id
+        baseTableName: terms_and_conditions_signature
+        constraintName: fk_tc_signature_tc
+        deferrable: false
+        initiallyDeferred: false
+        onDelete: NO ACTION
+        onUpdate: NO ACTION
+        referencedColumnNames: terms_and_conditions_id
+        referencedTableName: terms_and_conditions
+        validate: true
+- changeSet:
+    id: core-001-base-schema-72
+    author: COMP-2443
+    changes:
+    - addForeignKeyConstraint:
+        baseColumnNames: document_id
+        baseTableName: terms_and_conditions
+        constraintName: fk_terms_and_conditions_document
+        deferrable: false
+        initiallyDeferred: false
+        onDelete: NO ACTION
+        onUpdate: NO ACTION
+        referencedColumnNames: document_id
+        referencedTableName: document
+        validate: true
+
+- changeSet:
+    id: core-001-base-schema-73
+    author: COMP-2443
+    changes:
+    - sql:
+        sql: >-
+          ALTER TABLE audit_record ADD CONSTRAINT audit_record_action_check
+          CHECK (action = ANY (ARRAY['Added'::text, 'Modified'::text, 'Deleted'::text, 'Suspended'::text, 'Unsuspended'::text, 'Viewed'::text]));
+- changeSet:
+    id: core-001-base-schema-74
+    author: COMP-2443
+    changes:
+    - sql:
+        sql: >-
+          ALTER TABLE contact ADD CONSTRAINT contact_type_check
+          CHECK (contact_type = ANY (ARRAY['Primary'::text, 'Billing'::text, 'Technical'::text, 'Other'::text]));
+- changeSet:
+    id: core-001-base-schema-75
+    author: COMP-2443
+    changes:
+    - sql:
+        sql: >-
+          ALTER TABLE evidence ADD CONSTRAINT evidence_source_check
+          CHECK (source = ANY (ARRAY['Automatic'::text, 'ByParticipant'::text, 'ByAdmin'::text]));
+- changeSet:
+    id: core-001-base-schema-76
+    author: COMP-2443
+    changes:
+    - sql:
+        sql: >-
+          ALTER TABLE evidence ADD CONSTRAINT evidence_validation_status_check
+          CHECK (validation_status = ANY (ARRAY['Pending'::text, 'Approved'::text, 'Rejected'::text, 'Expired'::text]));
+- changeSet:
+    id: core-001-base-schema-77
+    author: COMP-2443
+    changes:
+    - sql:
+        sql: >-
+          ALTER TABLE legal_entity_identifier ADD CONSTRAINT legal_entity_identifier_validation_status_check
+          CHECK (validation_status = ANY (ARRAY['Pending'::text, 'Verified'::text, 'Rejected'::text]));
+- changeSet:
+    id: core-001-base-schema-78
+    author: COMP-2443
+    changes:
+    - sql:
+        sql: >-
+          ALTER TABLE onboarding_request ADD CONSTRAINT onboarding_request_status_check
+          CHECK (status = ANY (ARRAY['Created'::text, 'InProgress'::text, 'SentBack'::text, 'NeedsReview'::text, 'Approved'::text, 'Declined'::text, 'Cancelled'::text, 'Archived'::text]));
+- changeSet:
+    id: core-001-base-schema-79
+    author: COMP-2443
+    changes:
+    - sql:
+        sql: >-
+          ALTER TABLE participant ADD CONSTRAINT participant_status_check
+          CHECK (status = ANY (ARRAY['Prospective'::text, 'Active'::text, 'Suspended'::text]));
+- changeSet:
+    id: core-001-base-schema-80
+    author: COMP-2443
+    changes:
+    - sql:
+        sql: >-
+          CREATE UNIQUE INDEX idx_terms_and_conditions_is_current_unique ON terms_and_conditions (locale, is_current)
+          WHERE is_current = true AND is_deleted = false;
+- changeSet:
+    id: core-001-base-schema-81
+    author: COMP-2443
+    changes:
+    - sql:
+        sql: >-
+          CREATE UNIQUE INDEX idx_terms_and_conditions_version_locale_unique ON terms_and_conditions (version, locale)
+          WHERE is_deleted = false;
+- changeSet:
+    id: core-001-base-schema-82
+    author: COMP-2443
+    changes:
+    - sql:
+        sql: >-
+          CREATE UNIQUE INDEX uq_onboarding_decision_attribute_live ON onboarding_request_decision_attribute (onboarding_request_id, type)
+          WHERE live = true AND is_judgement = false;
+- changeSet:
+    id: core-001-base-schema-83
+    author: COMP-2443
+    changes:
+    - sql:
+        sql: >-
+          CREATE UNIQUE INDEX uq_onboarding_decision_attribute_live_judgement ON onboarding_request_decision_attribute (onboarding_request_id, type)
+          WHERE live = true AND is_judgement = true;
+- changeSet:
+    id: core-001-base-schema-84
+    author: COMP-2443
+    changes:
+    - sql:
+        sql: >-
+          CREATE UNIQUE INDEX uq_participant_decision_attribute_live ON participant_decision_attribute (participant_id, onboarding_decision_attribute_id)
+          WHERE is_deleted = false;
+- changeSet:
+    id: core-001-base-schema-85
+    author: COMP-2443
+    changes:
+    - sql:
+        sql: >-
+          ALTER TABLE contact ADD CONSTRAINT ck_contact_account_backed_stores_no_identity
+          CHECK (keycloak_user_id is null or (full_name is null and email is null));
+- changeSet:
+    id: core-001-base-schema-86
+    author: COMP-2443
+    changes:
+    - sql:
+        sql: >-
+          ALTER TABLE contact ADD CONSTRAINT ck_contact_free_is_reachable
+          CHECK (keycloak_user_id is not null or email is not null or phone is not null);
+- changeSet:
+    id: core-001-base-schema-87
+    author: COMP-2443
+    changes:
+    - sql:
+        sql: >-
+          ALTER TABLE background_task ADD CONSTRAINT ck_background_task_state
+          CHECK (state in ('RUNNING', 'SUCCEEDED', 'FAILED'));
+- changeSet:
+    id: core-001-base-schema-88
+    author: COMP-2443
+    changes:
+    - sql:
+        sql: >-
+          ALTER TABLE document_type ADD CONSTRAINT ck_document_type_expiry_policy
+          CHECK (expiry_policy in ('REQUIRED', 'OPTIONAL', 'FORBIDDEN'));
+- changeSet:
+    id: core-001-base-schema-89
+    author: COMP-2443
+    changes:
+    - sql:
+        sql: >-
+          ALTER TABLE attestation ADD CONSTRAINT attestation_one_attribute_check
+          CHECK (num_nonnulls(legal_entity_identifier_id, onboarding_decision_attribute_id) = 1);
+- changeSet:
+    id: core-001-base-schema-90
+    author: COMP-2443
+    changes:
+    - sql:
+        sql: >-
+          ALTER TABLE attestation ADD CONSTRAINT attestation_type_check
+          CHECK (attestation_type = ANY (ARRAY['identity'::text, 'signatory'::text, 'accepted'::text, 'present'::text, 'active'::text, 'derived'::text, 'judged'::text]));
+- changeSet:
+    id: core-001-base-schema-91
+    author: COMP-2443
+    changes:
+    - insert:
+        tableName: participant_profile_attribute_schema
+        columns:
+        - column:
+            name: participant_profile_attribute_schema_id
+            valueComputed: gen_random_uuid()
+        - column:
+            name: attribute_key
+            value: website
+        - column:
+            name: label
+            value: Website
+        - column:
+            name: value_type
+            value: String
+        - column:
+            name: closed
+            valueBoolean: false
+        - column:
+            name: created_at
+            valueDate: now()
+        - column:
+            name: is_deleted
+            valueBoolean: false
+- changeSet:
+    id: core-001-base-schema-92
+    author: COMP-2443
+    changes:
+    - insert:
+        tableName: document_type
+        columns:
+        - column: { name: document_type_id, value: "00000000-0000-4000-8000-000000000e01" }
+        - column: { name: code, value: "RegistryExtract" }
+        - column: { name: name, value: "Business Register Extract" }
+        - column: { name: expiry_policy, value: "OPTIONAL" }
+        - column: { name: active, valueBoolean: true }
+        - column: { name: sort_order, valueNumeric: 10 }
+        - column: { name: is_deleted, valueBoolean: false }
+    - insert:
+        tableName: document_type
+        columns:
+        - column: { name: document_type_id, value: "00000000-0000-4000-8000-000000000e02" }
+        - column: { name: code, value: "OrganisationProof" }
+        - column: { name: name, value: "Proof of Organisation" }
+        - column: { name: expiry_policy, value: "OPTIONAL" }
+        - column: { name: active, valueBoolean: true }
+        - column: { name: sort_order, valueNumeric: 20 }
+        - column: { name: is_deleted, valueBoolean: false }
+    - insert:
+        tableName: document_type
+        columns:
+        - column: { name: document_type_id, value: "00000000-0000-4000-8000-000000000e03" }
+        - column: { name: code, value: "IdentityProof" }
+        - column: { name: name, value: "Proof of Identity" }
+        - column: { name: expiry_policy, value: "OPTIONAL" }
+        - column: { name: active, valueBoolean: true }
+        - column: { name: sort_order, valueNumeric: 30 }
+        - column: { name: is_deleted, valueBoolean: false }
+    - insert:
+        tableName: document_type
+        columns:
+        - column: { name: document_type_id, value: "00000000-0000-4000-8000-000000000e04" }
+        - column: { name: code, value: "SigningAuthorityProof" }
+        - column: { name: name, value: "Proof of Signing Authority" }
+        - column: { name: expiry_policy, value: "OPTIONAL" }
+        - column: { name: active, valueBoolean: true }
+        - column: { name: sort_order, valueNumeric: 40 }
+        - column: { name: is_deleted, valueBoolean: false }
+    - insert:
+        tableName: document_type
+        columns:
+        - column: { name: document_type_id, value: "00000000-0000-4000-8000-000000000e05" }
+        - column: { name: code, value: "ContractAcceptance" }
+        - column: { name: name, value: "Contract Acceptance" }
+        - column: { name: expiry_policy, value: "FORBIDDEN" }
+        - column: { name: active, valueBoolean: true }
+        - column: { name: sort_order, valueNumeric: 50 }
+        - column: { name: is_deleted, valueBoolean: false }
+    - insert:
+        tableName: document_type
+        columns:
+        - column: { name: document_type_id, value: "00000000-0000-4000-8000-000000000e06" }
+        - column: { name: code, value: "TermsAndConditions" }
+        - column: { name: name, value: "Terms and Conditions" }
+        - column: { name: expiry_policy, value: "FORBIDDEN" }
+        - column: { name: active, valueBoolean: true }
+        - column: { name: sort_order, valueNumeric: 60 }
+        - column: { name: is_deleted, valueBoolean: false }
+    - insert:
+        tableName: document_type_attestation
+        columns:
+        - column: { name: rule_id, value: "00000000-0000-4000-8000-000000000d01" }
+        - column: { name: document_type_code, value: "RegistryExtract" }
+        - column: { name: attestation_type, value: "present" }
+        - column: { name: target_attribute, value: "ORGANISATION" }
+        - column: { name: is_deleted, valueBoolean: false }
+    - insert:
+        tableName: document_type_attestation
+        columns:
+        - column: { name: rule_id, value: "00000000-0000-4000-8000-000000000d02" }
+        - column: { name: document_type_code, value: "RegistryExtract" }
+        - column: { name: attestation_type, value: "active" }
+        - column: { name: target_attribute, value: "ORGANISATION" }
+        - column: { name: is_deleted, valueBoolean: false }
+    - insert:
+        tableName: document_type_attestation
+        columns:
+        - column: { name: rule_id, value: "00000000-0000-4000-8000-000000000d03" }
+        - column: { name: document_type_code, value: "OrganisationProof" }
+        - column: { name: attestation_type, value: "present" }
+        - column: { name: target_attribute, value: "ORGANISATION" }
+        - column: { name: is_deleted, valueBoolean: false }
+    - insert:
+        tableName: document_type_attestation
+        columns:
+        - column: { name: rule_id, value: "00000000-0000-4000-8000-000000000d04" }
+        - column: { name: document_type_code, value: "OrganisationProof" }
+        - column: { name: attestation_type, value: "active" }
+        - column: { name: target_attribute, value: "ORGANISATION" }
+        - column: { name: is_deleted, valueBoolean: false }
+    - insert:
+        tableName: document_type_attestation
+        columns:
+        - column: { name: rule_id, value: "00000000-0000-4000-8000-000000000d05" }
+        - column: { name: document_type_code, value: "IdentityProof" }
+        - column: { name: attestation_type, value: "identity" }
+        - column: { name: target_attribute, value: "IDENTITY" }
+        - column: { name: is_deleted, valueBoolean: false }
+    - insert:
+        tableName: document_type_attestation
+        columns:
+        - column: { name: rule_id, value: "00000000-0000-4000-8000-000000000d06" }
+        - column: { name: document_type_code, value: "SigningAuthorityProof" }
+        - column: { name: attestation_type, value: "signatory" }
+        - column: { name: target_attribute, value: "SIGNING_AUTHORITY" }
+        - column: { name: is_deleted, valueBoolean: false }
+    - insert:
+        tableName: document_type_attestation
+        columns:
+        - column: { name: rule_id, value: "00000000-0000-4000-8000-000000000d07" }
+        - column: { name: document_type_code, value: "ContractAcceptance" }
+        - column: { name: attestation_type, value: "accepted" }
+        - column: { name: target_attribute, value: "CONTRACT_ACCEPTANCE" }
+        - column: { name: is_deleted, valueBoolean: false }
+    - insert:
+        tableName: document_type_attestation
+        columns:
+        - column: { name: rule_id, value: "00000000-0000-4000-8000-000000000d08" }
+        - column: { name: document_type_code, value: "TermsAndConditions" }
+        - column: { name: attestation_type, value: "accepted" }
+        - column: { name: target_attribute, value: "TERMS_AND_CONDITIONS" }
+        - column: { name: is_deleted, valueBoolean: false }
+- changeSet:
+    id: core-001-base-schema-93
+    author: COMP-2443
+    changes:
+    - sql:
+        splitStatements: false
+        sql: |-
+          CREATE FUNCTION guard_live_judgement() RETURNS trigger LANGUAGE plpgsql AS $$
+          DECLARE
+              attribute_ids uuid[];
+              attribute_id uuid;
+              live_verdicts integer;
+          BEGIN
+              IF TG_TABLE_NAME = 'attestation' THEN
+                  attribute_ids := ARRAY[NEW.onboarding_decision_attribute_id];
+              ELSE
+                  -- Sorted, so two writers locking several attributes take the locks in the same order.
+                  SELECT coalesce(array_agg(DISTINCT a.onboarding_decision_attribute_id
+                                            ORDER BY a.onboarding_decision_attribute_id), '{}')
+                  INTO attribute_ids
+                  FROM attestation a
+                  WHERE a.evidence_id = NEW.evidence_id AND a.attestation_type = 'judged'
+                    AND a.onboarding_decision_attribute_id IS NOT NULL;
+              END IF;
+
+              FOREACH attribute_id IN ARRAY attribute_ids LOOP
+                  PERFORM 1 FROM onboarding_decision_attribute
+                  WHERE onboarding_decision_attribute_id = attribute_id FOR NO KEY UPDATE;
+
+                  SELECT count(DISTINCT e.evidence_id) INTO live_verdicts
+                  FROM attestation a JOIN evidence e ON e.evidence_id = a.evidence_id
+                  WHERE a.onboarding_decision_attribute_id = attribute_id AND a.attestation_type = 'judged'
+                    AND a.is_deleted = false AND e.type = 'AdminJudgement' AND e.is_deleted = false
+                    AND e.superseded_at IS NULL AND e.validation_status <> 'Expired';
+
+                  IF live_verdicts > 1 THEN
+                      RAISE EXCEPTION USING
+                          ERRCODE = 'unique_violation',
+                          CONSTRAINT = 'uq_evidence_live_judgement',
+                          MESSAGE = 'duplicate live judgement violates unique constraint "uq_evidence_live_judgement"',
+                          DETAIL = format('Judgement attribute %s would carry %s live AdminJudgement evidence rows.',
+                                          attribute_id, live_verdicts);
+                  END IF;
+              END LOOP;
+              RETURN NULL;
+          END;
+          $$;
+- changeSet:
+    id: core-001-base-schema-94
+    author: COMP-2443
+    changes:
+    - sql:
+        sql: |-
+          CREATE TRIGGER trg_attestation_live_judgement
+          AFTER INSERT OR UPDATE ON attestation
+          FOR EACH ROW
+          WHEN (NEW.attestation_type = 'judged' AND NEW.onboarding_decision_attribute_id IS NOT NULL)
+          EXECUTE FUNCTION guard_live_judgement();
+- changeSet:
+    id: core-001-base-schema-95
+    author: COMP-2443
+    changes:
+    - sql:
+        sql: |-
+          CREATE TRIGGER trg_evidence_live_judgement
+          AFTER UPDATE OF validation_status, superseded_at, is_deleted ON evidence
+          FOR EACH ROW
+          WHEN (NEW.type = 'AdminJudgement')
+          EXECUTE FUNCTION guard_live_judgement();
