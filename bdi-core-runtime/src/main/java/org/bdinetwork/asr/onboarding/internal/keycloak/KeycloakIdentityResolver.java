@@ -65,7 +65,7 @@ public class KeycloakIdentityResolver implements IdentityResolver {
         this(keycloak, realm, adminRealm, requests, cacheTtl, negativeCacheTtl, Clock.systemUTC());
     }
 
-    KeycloakIdentityResolver(
+    public KeycloakIdentityResolver(
             Keycloak keycloak,
             String realm,
             AdminRealmUsers adminRealm,

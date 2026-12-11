@@ -52,7 +52,7 @@ public class KeycloakApplicantAccountProvisioner implements ApplicantAccountProv
     private final Keycloak keycloak;
     private final String realm;
 
-    KeycloakApplicantAccountProvisioner(
+    public KeycloakApplicantAccountProvisioner(
             Keycloak keycloak,
             @org.eclipse.microprofile.config.inject.ConfigProperty(name = "asr.onboarding.keycloak.realm", defaultValue = "asr-participant") String realm) {
         this.keycloak = keycloak;

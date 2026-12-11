@@ -8,12 +8,12 @@ import org.bdinetwork.asr.onboarding.entity.OnboardingRequest.Status;
 /// assigned directly — open and terminal states are reached via [OnboardingRequest#transitionTo]. Shared by the
 /// DB-backed onboarding test classes (mirrors the [DevSeedFixture] convention) to keep one authoritative copy of the
 /// seed walk.
-final class OnboardingLifecycleSeed {
+public final class OnboardingLifecycleSeed {
 
     /// Walks `request` from intake to `target`: intake yields Created; the open/terminal states are reached
     /// through their legal edges (submit goes straight into NeedsReview folded the old two-step Submitted ->
     /// UnderReview claim into one).
-    static void driveTo(OnboardingRequest request, Status target) {
+    public static void driveTo(OnboardingRequest request, Status target) {
         request.markCreated();
         switch (target) {
         case Created -> {
