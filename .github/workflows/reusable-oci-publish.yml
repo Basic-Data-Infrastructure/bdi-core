@@ -4,11 +4,10 @@
 # never pushes. An association's own images and release tooling are its own; nothing here touches them.
 # Helm charts are not Core artifacts: the association's assembly repository packages them.
 #
-# The provider jars are staged by keycloak/pom.xml's own stage-provider-jars execution, then
-# `docker buildx` builds the Dockerfile's bdi-base stage for both platforms, labelled with its source
+# `docker buildx` builds the Dockerfile's bdi-base stage for both platforms from keycloak/docker,
+# whose one provider jar (external-claims-mapper) is tracked there, labelled with its source
 # repository and version, and tagged <keycloak version>-<version> and sha-<12>; a dry run pushes
-# nothing. keycloak/build-image.sh is not used: it takes one tag and sets neither label, and it is the
-# ACR build's script.
+# nothing.
 #
 # The version is an input: the caller works it out once (see reusable-maven-publish.yml), so every
 # artifact of a run carries the same version. The caller grants `packages: write` for a release.
@@ -75,14 +74,13 @@ jobs:
           java-version: "25"
           cache: maven
 
-      - name: Read the Keycloak version and stage the provider jars
+      - name: Read the Keycloak version
         id: keycloak
         run: |
           set -euo pipefail
           kc="$(./mvnw -B -ntp -q -N help:evaluate -Dexpression=keycloak.version -DforceStdout)"
           [[ "$kc" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::unexpected keycloak.version '$kc'"; exit 1; }
           echo "version=$kc" >>"$GITHUB_OUTPUT"
-          ./mvnw -B -ntp -q -Pimages -pl keycloak resources:copy-resources@stage-provider-jars
 
       - uses: docker/setup-qemu-action@v3
       - uses: docker/setup-buildx-action@v3
