@@ -47,8 +47,8 @@ to `TDR-CORE-0047`.
 ### Option 2: A standalone script plus a CI step
 - **Description**: A shell or Python script, invoked from a workflow.
 - **Pros**: No Java, no module coupling.
-- **Cons**: Not in the normal build, so it fails only after a push; and GitHub Actions is unfunded here
-  (`bdi-core/docs/agents/afkbuild-runbook.md`), so a CI-only gate is a gate nobody sees.
+- **Cons**: Not in the normal build, so it fails only after a push; and GitHub Actions was unfunded
+  when this was decided, so a CI-only gate is a gate nobody sees.
 
 ### Option 3: A plain JUnit 5 test in `asr-service`'s test tree
 - **Description**: `DocReferenceLinkTest`, tier 1, reading the repository root as `../`.

@@ -77,6 +77,5 @@ the `guard-browser-e2e-tier.sh` hook will ask you to justify it out loud first.
 
 ## Related
 
-- [`afkbuild-runbook.md`](afkbuild-runbook.md) — the unattended build gate that runs these suites
 - [ADR-00015](../arc42/09-decisions/00015-e2e-playwright-chromium-failsafe.md) — the tier-4 tooling choice
 - [TDR-CORE-0010](../arc42/09-decisions/tdr/TDR-CORE-0010-frontend-contract-typed-mock-seam.md) — the typed mock seam tier 2 rests on

@@ -73,7 +73,7 @@ test-automation impact classification below.
   (test branch, build branch or preview), and which build tickets it covers.
 - The test engineer closes her test Subtask as **`Done`** and moves the **Story** to **`Test ready PO`**. The
   PO accepts (`Done`) or moves it back. Defects return as `bug`-labelled Subtasks, as today; the
-  `bug`-never-self-closes rule in [`issue-tracker.md`](../../../agents/issue-tracker.md) is unchanged.
+  rule that a `bug` never closes itself is unchanged.
 
 ### 3. Test branch — superseded by TDR-CORE-0073
 
@@ -123,7 +123,7 @@ visibility with no new status and no label.
 
 ## Implementation Plan
 
-1. **Docs** (COMP-1252): this TDR, [`test-handoff.md`](../../../agents/test-handoff.md), the tracker and
+1. **Docs** (COMP-1252): this TDR, the test-handoff guide, the tracker and
    test-tier pages, `[candidate]` glossary entries.
 2. **Build**: the static testid-resolution check; the impact-gated Playwright run (the `test-automation/`
    fence itself was opened by TDR-CORE-0073). Needs a prior investigation
@@ -138,7 +138,7 @@ visibility with no new status and no label.
 
 - [ADR-00023](../00023-test-strategy.md) — test tiers and ownership
 - [ADR-000017](../000017-test-automation-using-playwright-with-typescript.md) — the tier-3 framework
-- [`issue-tracker.md`](../../../agents/issue-tracker.md), [`pr-stacks.md`](../../../agents/pr-stacks.md),
+- [`pr-stacks.md`](../../../agents/pr-stacks.md),
   [`test-tiers.md`](../../../agents/test-tiers.md)
 
 ## Status History
