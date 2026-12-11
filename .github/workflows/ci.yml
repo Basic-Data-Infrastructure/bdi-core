@@ -1,0 +1,72 @@
+# Builds and tests BDI Core on every pull request and every push to main: the three Maven modules
+# with their tests and the Spotless check, then the three portal packages packed as npm would
+# publish them. Publishes nothing. In the monorepo this file sits under bdi-core/ and GitHub does not
+# run it; the repository it is copied to has it at its root.
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  maven:
+    runs-on: ubuntu-latest
+    # The runtime's database tests start PostgreSQL in Testcontainers; the hosted runner has Docker.
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "25"
+          cache: maven
+
+      - name: Build, test and check formatting
+        run: ./mvnw -B -ntp verify
+
+      - name: Keep the test reports
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-reports
+          path: |
+            */target/surefire-reports/
+            */target/failsafe-reports/
+          if-no-files-found: ignore
+          retention-days: 7
+
+  npm:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: portal-shared/package-lock.json
+
+      # core-ui's prepack generates its API types from the OpenAPI contract, so it needs its tools.
+      - name: Install core-ui's build tools
+        working-directory: portal-shared
+        run: npm ci --no-audit --no-fund
+
+      - name: Pack the portal packages
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/packs"
+          for pkg in portal-shared portal-admin portal-participant; do
+            npm pack --pack-destination "$RUNNER_TEMP/packs" "./$pkg"
+          done
+          ls -l "$RUNNER_TEMP/packs"
