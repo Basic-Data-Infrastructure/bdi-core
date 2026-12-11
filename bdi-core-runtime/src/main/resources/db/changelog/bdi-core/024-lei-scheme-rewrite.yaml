@@ -1,0 +1,18 @@
+# Transitional data rewrite retained after flattening: old pods can still write the former LEI scheme during rollout.
+databaseChangeLog:
+  - changeSet:
+      id: core-024-lei-scheme-iso6523-0199
+      author: COMP-2339
+      runAlways: true
+      runOnChange: true
+      preConditions:
+        - onFail: MARK_RAN
+        - sqlCheck:
+            expectedResult: 1
+            sql: >-
+              select count(*) from (select 1 from legal_entity_identifier
+                                    where identifier_uri like 'urn:bdi:legal-id:lei:%' limit 1) old_form
+      changes:
+        - sqlFile:
+            path: sql/024-rewrite-lei-scheme.sql
+            relativeToChangelogFile: true

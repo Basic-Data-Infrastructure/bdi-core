@@ -1,0 +1,174 @@
+# Publishes the BDI Core and BDI Marketplace Maven libraries to GitHub Packages (TDR-CORE-0092
+# and the repository-split decision). Called by the publishing repository — bdi-core and bdi-marketplace, once the
+# code lives there — and by publish-dry-run.yml here, which never publishes.
+#
+# One run, in this order, so nothing reaches the registry that was not tested and checked, and the
+# modules are built once:
+#   1. the version: a plain x.y.z release from scripts/publish/next-version.sh, unless the caller
+#      passes one. A pull request publishes nothing; its dry run builds the next release version;
+#   2. `deploy` of the given modules, with their tests, into a folder repository under the runner's
+#      temp directory: a failing test stops the run here, before anything is published;
+#   3. scripts/publish/check-maven-staging.sh over that folder: org.bdinetwork coordinates, POMs that
+#      resolve on their own, a Jandex index in every JAR. The folder is uploaded as an artifact;
+#   4. release only: scripts/publish/upload-maven-staging.sh uploads that checked folder to the
+#      GitHub Packages URL as it is, nothing built again, POMs last, and reads every file back to
+#      compare its sha256 with the folder. A version already published from another build stops the
+#      run before anything is uploaded; so does a re-run after a partial upload, since it builds
+#      again: delete that package version first;
+#   5. release only: the tag <tag-prefix><version> is created and pushed, after the upload.
+#
+# The caller must serialise release runs, e.g. with a `concurrency` group on the calling job and
+# cancel-in-progress off: two release runs from the same latest tag compute the same version. If
+# the tag push of step 5 fails after the upload of step 4, the version is published but untagged,
+# and the tag must be created by hand before the next release.
+#
+# The caller grants the permissions; this workflow requests none, so a dry-run caller can keep
+# `contents: read`. release needs `contents: write` (the tag) and `packages: write`. No POM needs a
+# <distributionManagement>: the staging target is passed as -DaltDeploymentRepository, and the
+# upload takes the workflow's GITHUB_TOKEN.
+name: reusable-maven-publish
+
+on:
+  workflow_call:
+    inputs:
+      modules:
+        description: "Comma-separated Maven modules to publish, as for -pl (built with -am)"
+        type: string
+        required: true
+      mode:
+        description: "release or dry-run"
+        type: string
+        required: true
+      tag-prefix:
+        description: "The prefix of this artifact's release tags, e.g. bdi-core/v"
+        type: string
+        required: true
+      repository-url:
+        description: "The GitHub Packages Maven URL, https://maven.pkg.github.com/<owner>/<repo>; required unless dry-run"
+        type: string
+        required: false
+        default: ""
+      version:
+        description: "Publish this version instead of computing one: a plain x.y.z"
+        type: string
+        required: false
+        default: ""
+    outputs:
+      version:
+        description: "The version this run built, and published unless it was a dry run"
+        value: ${{ jobs.publish.outputs.version }}
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    env:
+      MODE: ${{ inputs.mode }}
+      MODULES: ${{ inputs.modules }}
+      TAG_PREFIX: ${{ inputs.tag-prefix }}
+      REPOSITORY_URL: ${{ inputs.repository-url }}
+    steps:
+      - name: Check the inputs
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+        run: |
+          set -euo pipefail
+          case "$MODE" in
+            release | dry-run) ;;
+            *) echo "::error::mode must be release or dry-run, got: $MODE"; exit 1 ;;
+          esac
+          # A release is cut from main, never from a pull request's code.
+          if [[ "$MODE" == release && "$EVENT_NAME" == pull_request* ]]; then
+            echo "::error::release is refused on a $EVENT_NAME event; a pull request may only dry-run"
+            exit 1
+          fi
+          if [[ "$MODE" != dry-run && "$REPOSITORY_URL" != https://maven.pkg.github.com/*/* ]]; then
+            echo "::error::$MODE needs repository-url https://maven.pkg.github.com/<owner>/<repo>, got: '$REPOSITORY_URL'"
+            exit 1
+          fi
+
+      # The tags are what the version is computed from.
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Work out the version
+        id: version
+        env:
+          GIVEN: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          if [[ -n "$GIVEN" ]]; then
+            version="$GIVEN"
+          else
+            version="$(scripts/publish/next-version.sh --prefix "$TAG_PREFIX")"
+          fi
+          # Only numbers and dots, whether given or computed, in every mode (TDR-CORE-0092): nothing after
+          # x.y.z (no -rc.1, +5 or SNAPSHOT), and no stray "v" to be published and doubled in the tag.
+          # Checked here, before anything is built.
+          plain='^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$'
+          [[ "$version" =~ $plain ]] || {
+            echo "::error::refusing version '$version' for $MODE: only a plain x.y.z release is published (TDR-CORE-0092)"
+            exit 1
+          }
+          echo "version=$version" >>"$GITHUB_OUTPUT"
+          echo "Version: \`$version\` ($MODE)" >>"$GITHUB_STEP_SUMMARY"
+
+      # server-id github lets the build resolve dependencies from a GitHub Packages <repository> with
+      # that id (bdi-marketplace reads bdi-core from there); nothing deploys through Maven to it.
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "25"
+          cache: maven
+          server-id: github
+          server-username: GITHUB_ACTOR
+          server-password: GITHUB_TOKEN
+
+      # GITHUB_TOKEN is the password the server-id github entry above reads (GITHUB_ACTOR, its user,
+      # Actions sets itself); without it a dependency from GitHub Packages is fetched anonymously and
+      # refused.
+      - name: Build, test and stage into a folder repository
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          ./mvnw -B -ntp -pl "$MODULES" -am -Drevision="$VERSION" deploy \
+            -DaltDeploymentRepository="staging::file://$RUNNER_TEMP/maven-staging"
+
+      - name: Check the staged artifacts
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: scripts/publish/check-maven-staging.sh "$RUNNER_TEMP/maven-staging" "$VERSION"
+
+      - name: Keep the staged artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: maven-staging
+          path: ${{ runner.temp }}/maven-staging
+          if-no-files-found: error
+          retention-days: 7
+
+      # The checked folder itself, not a second build: what reaches the registry is what passed.
+      - name: Upload the checked artifacts to GitHub Packages
+        if: inputs.mode != 'dry-run'
+        env:
+          MAVEN_UPLOAD_USER: ${{ github.actor }}
+          MAVEN_UPLOAD_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: scripts/publish/upload-maven-staging.sh "$RUNNER_TEMP/maven-staging" "$REPOSITORY_URL"
+
+      - name: Tag the release
+        if: inputs.mode == 'release'
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          set -euo pipefail
+          tag="$TAG_PREFIX$VERSION"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git tag -a "$tag" -m "$tag"
+          git push origin "refs/tags/$tag"
+          echo "Tagged \`$tag\`" >>"$GITHUB_STEP_SUMMARY"

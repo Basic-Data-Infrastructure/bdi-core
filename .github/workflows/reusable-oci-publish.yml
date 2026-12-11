@@ -1,0 +1,125 @@
+# Publishes BDI Core's generic container image to GHCR (TDR-CORE-0092): the
+# Keycloak base image without any association theme, for linux/amd64 and linux/arm64. Called by the
+# publishing repository — bdi-core, once the code lives there — and by publish-dry-run.yml here, which
+# never pushes. An association's own images and release tooling are its own; nothing here touches them.
+# Helm charts are not Core artifacts: the association's assembly repository packages them.
+#
+# The provider jars are staged by keycloak/pom.xml's own stage-provider-jars execution, then
+# `docker buildx` builds the Dockerfile's bdi-base stage for both platforms, labelled with its source
+# repository and version, and tagged <keycloak version>-<version> and sha-<12>; a dry run pushes
+# nothing. keycloak/build-image.sh is not used: it takes one tag and sets neither label, and it is the
+# ACR build's script.
+#
+# The version is an input: the caller works it out once (see reusable-maven-publish.yml), so every
+# artifact of a run carries the same version. The caller grants `packages: write` for a release.
+# GHCR names must be lowercase; the owner defaults to this repository's owner.
+name: reusable-oci-publish
+
+on:
+  workflow_call:
+    inputs:
+      mode:
+        description: "release or dry-run"
+        type: string
+        required: true
+      version:
+        description: "The version to publish: a plain x.y.z, only numbers and dots"
+        type: string
+        required: true
+      owner:
+        description: "The GHCR namespace (an organisation); defaults to this repository's owner"
+        type: string
+        required: false
+        default: ""
+    outputs:
+      image-digest:
+        description: "The digest of the multi-platform image; empty for a dry run"
+        value: ${{ jobs.publish.outputs.image-digest }}
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    outputs:
+      image-digest: ${{ steps.image.outputs.digest }}
+    env:
+      MODE: ${{ inputs.mode }}
+      VERSION: ${{ inputs.version }}
+      OWNER_INPUT: ${{ inputs.owner }}
+      COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
+    steps:
+      - name: Check the inputs and name the targets
+        id: names
+        run: |
+          set -euo pipefail
+          case "$MODE" in
+            release | dry-run) ;;
+            *) echo "::error::mode must be release or dry-run, got: $MODE"; exit 1 ;;
+          esac
+          # Only numbers and dots, in every mode (TDR-CORE-0092).
+          plain='^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$'
+          [[ "$VERSION" =~ $plain ]] || {
+            echo "::error::refusing version '$VERSION': only a plain x.y.z release is published (TDR-CORE-0092)"
+            exit 1
+          }
+          owner="${OWNER_INPUT:-$GITHUB_REPOSITORY_OWNER}"
+          owner="${owner,,}"
+          echo "image=ghcr.io/$owner/bdi-keycloak" >>"$GITHUB_OUTPUT"
+          echo "sha=${COMMIT:0:12}" >>"$GITHUB_OUTPUT"
+
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "25"
+          cache: maven
+
+      - name: Read the Keycloak version and stage the provider jars
+        id: keycloak
+        run: |
+          set -euo pipefail
+          kc="$(./mvnw -B -ntp -q -N help:evaluate -Dexpression=keycloak.version -DforceStdout)"
+          [[ "$kc" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::unexpected keycloak.version '$kc'"; exit 1; }
+          echo "version=$kc" >>"$GITHUB_OUTPUT"
+          ./mvnw -B -ntp -q -Pimages -pl keycloak resources:copy-resources@stage-provider-jars
+
+      - uses: docker/setup-qemu-action@v3
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Log in to GHCR
+        if: inputs.mode != 'dry-run'
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build the Keycloak base image for amd64 and arm64
+        id: image
+        env:
+          IMAGE: ${{ steps.names.outputs.image }}
+          SHA: ${{ steps.names.outputs.sha }}
+          KC_VERSION: ${{ steps.keycloak.outputs.version }}
+        run: |
+          set -euo pipefail
+          # The <keycloak>-<version> tag is the one reusable-chart-publish.yml points the bdi-keycloak chart at.
+          tags=(--tag "$IMAGE:sha-$SHA" --tag "$IMAGE:$KC_VERSION-$VERSION")
+          output=()
+          if [[ "$MODE" != dry-run ]]; then output=(--push); fi
+          docker buildx build \
+            --platform linux/amd64,linux/arm64 \
+            --target bdi-base \
+            --build-arg "KC_VERSION=$KC_VERSION" \
+            --build-arg "VCS_REF=$COMMIT" \
+            --label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
+            --label "org.opencontainers.image.version=$VERSION" \
+            --metadata-file "$RUNNER_TEMP/image-metadata.json" \
+            "${tags[@]}" "${output[@]}" \
+            keycloak/docker
+          digest=""
+          if [[ "$MODE" != dry-run ]]; then
+            digest="$(jq -r '."containerimage.digest"' "$RUNNER_TEMP/image-metadata.json")"
+            echo "Image: \`$IMAGE@$digest\`" >>"$GITHUB_STEP_SUMMARY"
+          fi
+          echo "digest=$digest" >>"$GITHUB_OUTPUT"

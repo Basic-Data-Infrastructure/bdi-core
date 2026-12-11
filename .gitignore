@@ -1,0 +1,5 @@
+# Maven build output of the Core libraries.
+/*/target/
+
+# Flattened POMs the Core build writes beside each pom.xml.
+.flattened-pom.xml

@@ -1,0 +1,126 @@
+# Core's document storage: the bytes and the evidence link of a stored document. Included after 001 because its foreign
+# keys reference document and evidence. Changeset ids keep their original mkt-doc prefix and logicalFilePath pins the
+# original file path, so a database built before the move does not re-run them.
+---
+databaseChangeLog:
+- changeSet:
+    id: mkt-doc-001-document-tables-1
+    logicalFilePath: db/changelog/marketplace/document-schema.yaml
+    author: COMP-2443
+    changes:
+    - createTable:
+        columns:
+        - column:
+            constraints:
+              nullable: false
+              primaryKey: true
+              primaryKeyName: document_evidence_pkey
+            name: document_evidence_id
+            type: UUID
+        - column:
+            constraints:
+              nullable: false
+            name: evidence_id
+            type: UUID
+        - column:
+            constraints:
+              nullable: false
+            name: document_id
+            type: UUID
+        - column:
+            constraints:
+              nullable: false
+            name: created_at
+            type: TIMESTAMP WITH TIME ZONE
+        - column:
+            name: updated_at
+            type: TIMESTAMP WITH TIME ZONE
+        - column:
+            name: created_by
+            type: UUID
+        - column:
+            name: updated_by
+            type: UUID
+        - column:
+            constraints:
+              nullable: false
+            name: is_deleted
+            type: BOOLEAN
+        tableName: document_evidence
+- changeSet:
+    id: mkt-doc-001-document-tables-2
+    logicalFilePath: db/changelog/marketplace/document-schema.yaml
+    author: COMP-2443
+    changes:
+    - addUniqueConstraint:
+        columnNames: evidence_id
+        constraintName: document_evidence_evidence_id_key
+        tableName: document_evidence
+- changeSet:
+    id: mkt-doc-001-document-tables-3
+    logicalFilePath: db/changelog/marketplace/document-schema.yaml
+    author: COMP-2443
+    changes:
+    - createTable:
+        columns:
+        - column:
+            constraints:
+              nullable: false
+              primaryKey: true
+              primaryKeyName: document_blob_pkey
+            name: document_id
+            type: UUID
+        - column:
+            constraints:
+              nullable: false
+            name: bytes
+            type: BYTEA
+        tableName: document_blob
+- changeSet:
+    id: mkt-doc-001-document-tables-4
+    logicalFilePath: db/changelog/marketplace/document-schema.yaml
+    author: COMP-2443
+    changes:
+    - addForeignKeyConstraint:
+        baseColumnNames: document_id
+        baseTableName: document_blob
+        constraintName: fk_document_blob_document
+        deferrable: false
+        initiallyDeferred: false
+        onDelete: NO ACTION
+        onUpdate: NO ACTION
+        referencedColumnNames: document_id
+        referencedTableName: document
+        validate: true
+- changeSet:
+    id: mkt-doc-001-document-tables-5
+    logicalFilePath: db/changelog/marketplace/document-schema.yaml
+    author: COMP-2443
+    changes:
+    - addForeignKeyConstraint:
+        baseColumnNames: document_id
+        baseTableName: document_evidence
+        constraintName: fk_document_evidence_document
+        deferrable: false
+        initiallyDeferred: false
+        onDelete: NO ACTION
+        onUpdate: NO ACTION
+        referencedColumnNames: document_id
+        referencedTableName: document
+        validate: true
+- changeSet:
+    id: mkt-doc-001-document-tables-6
+    logicalFilePath: db/changelog/marketplace/document-schema.yaml
+    author: COMP-2443
+    changes:
+    - addForeignKeyConstraint:
+        baseColumnNames: evidence_id
+        baseTableName: document_evidence
+        constraintName: fk_document_evidence_evidence
+        deferrable: false
+        initiallyDeferred: false
+        onDelete: NO ACTION
+        onUpdate: NO ACTION
+        referencedColumnNames: evidence_id
+        referencedTableName: evidence
+        validate: true
