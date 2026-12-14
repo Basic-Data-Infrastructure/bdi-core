@@ -48,7 +48,7 @@ on:
         required: false
         default: ""
       version:
-        description: "Publish this version instead of computing one: a plain x.y.z"
+        description: "Publish this version instead of computing one: a plain x.y.z or a candidate x.y.z-build.n"
         type: string
         required: false
         default: ""
@@ -104,12 +104,12 @@ jobs:
           else
             version="$(scripts/publish/next-version.sh --prefix "$TAG_PREFIX")"
           fi
-          # Only numbers and dots, whether given or computed, in every mode (TDR-CORE-0092): nothing after
-          # x.y.z (no -rc.1, +5 or SNAPSHOT), and no stray "v" to be published and doubled in the tag.
+          # A plain x.y.z release or an x.y.z-build.n candidate, whether given or computed, in every mode:
+          # no other suffix (no -rc.1, +5 or SNAPSHOT), and no stray "v" to be published and doubled in the tag.
           # Checked here, before anything is built.
-          plain='^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$'
-          [[ "$version" =~ $plain ]] || {
-            echo "::error::refusing version '$version' for $MODE: only a plain x.y.z release is published (TDR-CORE-0092)"
+          allowed='^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-build\.[1-9][0-9]*)?$'
+          [[ "$version" =~ $allowed ]] || {
+            echo "::error::refusing version '$version' for $MODE: only a plain x.y.z release or an x.y.z-build.n candidate is published"
             exit 1
           }
           echo "version=$version" >>"$GITHUB_OUTPUT"

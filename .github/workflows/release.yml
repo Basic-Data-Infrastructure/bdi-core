@@ -15,7 +15,7 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: "The version the PO approved, a plain x.y.z; empty works one out from the commits"
+        description: "A plain x.y.z the PO approved, or a candidate x.y.z-build.n; empty works out the next x.y.z"
         type: string
         required: false
         default: ""
@@ -30,7 +30,46 @@ permissions:
   packages: write
 
 jobs:
+  # Refuses a run before anything is built: off main, or with a given version whose x.y.z is not above
+  # the latest public version, whose tag exists, or that would put a second public version on one commit.
+  guard:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    env:
+      GIVEN: ${{ inputs.version }}
+    steps:
+      - name: Refuse a branch other than main
+        if: github.ref != 'refs/heads/main'
+        run: |
+          echo "::error::a release runs only on main, not on $GITHUB_REF"
+          exit 1
+      - uses: actions/checkout@v4
+        if: inputs.version != ''
+        with:
+          fetch-depth: 0
+      - name: Check the given version against the public tags
+        if: inputs.version != ''
+        run: |
+          set -euo pipefail
+          plain_re='^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$'
+          if git rev-parse -q --verify "refs/tags/v$GIVEN" >/dev/null; then
+            echo "::error::tag v$GIVEN exists already; a version is never published twice"
+            exit 1
+          fi
+          latest="$(git tag --list 'v*' | grep -E "$plain_re" | sed 's/^v//' | sort -V | tail -n 1 || true)"
+          core="${GIVEN%%-build.*}"
+          if [[ -n "$latest" && "$(printf '%s\n%s\n' "$latest" "$core" | sort -V | tail -n 1)" == "$latest" ]]; then
+            echo "::error::$GIVEN is not above the latest public version $latest"
+            exit 1
+          fi
+          if [[ "$GIVEN" == "$core" ]] && git tag --points-at HEAD | grep -qE "$plain_re"; then
+            echo "::error::this commit already carries public version $(git tag --points-at HEAD | grep -E "$plain_re" | head -n 1)"
+            exit 1
+          fi
+
   maven:
+    needs: guard
     uses: ./.github/workflows/reusable-maven-publish.yml
     with:
       modules: bdi-core-spi,bdi-core-runtime,bdi-portal-bff
