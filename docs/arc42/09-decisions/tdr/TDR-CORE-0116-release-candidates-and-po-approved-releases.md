@@ -69,6 +69,8 @@ Within Option 3 the candidate's form was chosen by measurement, not taste:
   raised by the Conventional Commits since it: a breaking change raises the major, a `feat` the minor, anything else
   the patch, which is the rule `scripts/publish/next-version.sh` already applies. A candidate therefore predicts the
   kind of release it leads to.
+  It is never below the `x.y.z` of a candidate already tagged since the latest public version, so a stream that
+  started at a given candidate (decision 4 below) continues from it instead of falling back to the last public version.
 - **`n` is never reused.** It starts at 1 for each `x.y.z` and is one more than the highest `n` ever tagged for that
   `x.y.z`. A run reserves its number by pushing the tag `vx.y.z-rc.n` before it builds, so a build that fails after
   taking a number leaves that number used.
