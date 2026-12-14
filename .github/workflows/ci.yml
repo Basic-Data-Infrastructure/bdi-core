@@ -1,6 +1,6 @@
 # Builds and tests BDI Core on every pull request and every push to main: the three Maven modules
 # with their tests and the Spotless check, then the three portal packages packed as npm would
-# publish them. Publishes nothing. In the monorepo this file sits under bdi-core/ and GitHub does not
+# publish them, and the release scripts' bats suites. Publishes nothing. In the monorepo this file sits under bdi-core/ and GitHub does not
 # run it; the repository it is copied to has it at its root.
 name: ci
 
@@ -91,3 +91,25 @@ jobs:
             npm pack --pack-destination "$RUNNER_TEMP/packs" "./$pkg"
           done
           ls -l "$RUNNER_TEMP/packs"
+
+  # The release scripts' tests: which version a release run publishes, and every refusal, against
+  # fixture git repositories. bats is pinned by tag and commit.
+  scripts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      BATS_VERSION: "1.14.0"
+      BATS_COMMIT: "eb7f42f8d608ac693d7a4b67474f6714ea68cfc5"
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install pinned bats
+        run: |
+          set -euo pipefail
+          git clone --quiet --depth 1 --branch "v${BATS_VERSION}" https://github.com/bats-core/bats-core.git "$RUNNER_TEMP/bats-core"
+          test "$(git -C "$RUNNER_TEMP/bats-core" rev-parse HEAD)" = "$BATS_COMMIT"
+          "$RUNNER_TEMP/bats-core/install.sh" "$RUNNER_TEMP/bats"
+          echo "$RUNNER_TEMP/bats/bin" >> "$GITHUB_PATH"
+
+      - name: Run the bats suites
+        run: bats scripts/test/
