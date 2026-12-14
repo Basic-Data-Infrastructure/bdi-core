@@ -141,8 +141,9 @@ record to Accepted.
    This is the ladder its release tooling already enforces; a skipped rung is refused. Production is outside this
    record.
 3. **The BDI Demonstrator has no environment for now.** A Demonstrator candidate can be approved once its CI is green,
-   integration tests included, and the PO has seen it demonstrated. Where its images are published is not decided yet;
-   GHCR under the Basic-Data-Infrastructure organisation is proposed because it needs no new tool or account.
+   integration tests included, and the PO has seen it demonstrated. Its images are published, publicly, to the GitHub
+   Container Registry (GHCR) under the Basic-Data-Infrastructure organisation: it needs no new tool, account or secret,
+   and public images there cost nothing.
 4. **Every version stream starts at `1.0.4-rc.1`**: the BDI artifact set, the association's application and the BDI
    Demonstrator. It continues the monorepo's last release, `v1.0.3`. The first run of each stream is given that version
    explicitly, because no stream has a public `1.x` tag to compute it from; after that the rule above applies. For BDI
@@ -178,3 +179,4 @@ record to Accepted.
 |------|--------|-------|
 | 2026-12-14 | Proposed | Initial proposal from the refinement of COMP-2414 (COMP-2607) |
 | 2026-12-14 | Proposed | The open questions decided by the developer: re-tag on release, the dev-tst-preview-acc ladder, no Demonstrator environment yet, every stream starts at `1.0.4-rc.1`, and the developer starts a release after PO approval in Jira (COMP-2607) |
+| 2026-12-14 | Proposed | The BDI Demonstrator's images go to GHCR, publicly, decided by the developer (COMP-2607) |
