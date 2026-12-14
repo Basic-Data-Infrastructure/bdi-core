@@ -60,14 +60,15 @@ assert_refused() { # stderr-fragment
   tag v1.0.4-rc.1
   commit "fix: one"
   plan
-  assert_plan "skip=false" "version=1.0.4-rc.2" "commit=$(sha HEAD)" "reserve=true"
+  assert_plan "version=1.0.4-rc.2" "commit=$(sha HEAD)" "reserve=true"
 }
 
-@test "a merge to a commit that is already a candidate publishes nothing" {
+@test "a merge to a commit that is already a candidate is refused: a full re-run must not end green unpublished" {
+  # The tag was reserved before the build: only re-running the failed jobs publishes it.
   commit "fix: one"
   tag v0.1.5-rc.1
   plan
-  assert_plan "skip=true"
+  assert_refused "re-run only the failed jobs"
 }
 
 @test "a merge with no commit since the latest public version is refused" {
@@ -78,7 +79,7 @@ assert_refused() { # stderr-fragment
 @test "the first merge of a stream that starts at 1.0.4 publishes 1.0.4-rc.1" {
   commit "feat: one"
   plan --floor 1.0.4
-  assert_plan "skip=false" "version=1.0.4-rc.1" "commit=$(sha HEAD)" "reserve=true"
+  assert_plan "version=1.0.4-rc.1" "commit=$(sha HEAD)" "reserve=true"
 }
 
 # --- A manual candidate ----------------------------------------------------------------------------
@@ -93,7 +94,7 @@ assert_refused() { # stderr-fragment
 @test "a manual candidate is published from HEAD and reserves its tag: the first candidate 1.0.4-rc.1" {
   commit "fix: one"
   plan --version 1.0.4-rc.1
-  assert_plan "skip=false" "version=1.0.4-rc.1" "commit=$(sha HEAD)" "reserve=true"
+  assert_plan "version=1.0.4-rc.1" "commit=$(sha HEAD)" "reserve=true"
 }
 
 @test "a manual candidate whose tag exists is refused" {
@@ -139,14 +140,14 @@ assert_refused() { # stderr-fragment
   tested="$(sha HEAD)"
   commit "fix: a later change the PO did not test"
   plan --version 1.0.4 --candidate 1.0.4-rc.1
-  assert_plan "skip=false" "version=1.0.4" "commit=$tested" "reserve=false"
+  assert_plan "version=1.0.4" "commit=$tested" "reserve=false"
 }
 
 @test "the PO may choose a version above the candidate's x.y.z" {
   commit "fix: one"
   tag v1.0.4-rc.1
   plan --version 1.1.0 --candidate 1.0.4-rc.1
-  assert_plan "skip=false" "version=1.1.0" "commit=$(sha HEAD)" "reserve=false"
+  assert_plan "version=1.1.0" "commit=$(sha HEAD)" "reserve=false"
 }
 
 @test "a public version below its candidate's x.y.z is refused" {
@@ -201,6 +202,17 @@ assert_refused() { # stderr-fragment
   tag v2.0.0 HEAD~1
   plan --version 1.0.4 --candidate 1.0.4-rc.1
   assert_refused "not above the latest public version 2.0.0"
+}
+
+@test "a public version from a candidate older than the latest public version is refused" {
+  commit "fix: one"
+  tag v1.0.4-rc.1
+  commit "fix: two"
+  tag v1.0.5-rc.1
+  tag v1.0.5
+  commit "fix: three"
+  plan --version 1.0.6 --candidate 1.0.4-rc.1
+  assert_refused "older than the latest public version v1.0.5"
 }
 
 @test "a second public version on one commit is refused" {

@@ -15,8 +15,9 @@
 # Maven and npm both rank a candidate below its release; npm labels a candidate `rc`, not `latest`.
 # The Maven run tests again before anything is uploaded.
 #
-# After a failed build, re-run the failed jobs only: a full re-run plans again, finds the commit
-# already carries its candidate tag, and publishes nothing.
+# After a failed build, re-run the failed jobs only: they publish the reserved version. A full re-run
+# plans again, finds the commit already carries its candidate tag, and fails saying so. A public
+# version is released only from a candidate whose run published every package.
 #
 # The Keycloak base image (reusable-oci-publish.yml) is not released yet: it carries the
 # external-claims-mapper provider jar, whose licence for public distribution is still open.
@@ -58,8 +59,8 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
+      packages: read
     outputs:
-      skip: ${{ steps.plan.outputs.skip }}
       version: ${{ steps.plan.outputs.version }}
       commit: ${{ steps.plan.outputs.commit }}
       reserve: ${{ steps.plan.outputs.reserve }}
@@ -90,8 +91,27 @@ jobs:
           fi
           scripts/publish/release-plan.sh "${args[@]}" | tee -a "$GITHUB_OUTPUT"
 
+      # A public version only from a candidate whose run published every package: a reserved tag
+      # alone does not prove the build passed.
+      - uses: actions/setup-node@v4
+        if: steps.plan.outputs.reserve == 'false'
+        with:
+          node-version: "22"
+          registry-url: https://npm.pkg.github.com
+          scope: "@basic-data-infrastructure"
+
+      - name: Check the candidate was published
+        if: steps.plan.outputs.reserve == 'false'
+        env:
+          CANDIDATE: ${{ inputs.candidate }}
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          scripts/publish/candidate-published.sh --version "$CANDIDATE" \
+            @basic-data-infrastructure/core-ui @basic-data-infrastructure/admin-portal \
+            @basic-data-infrastructure/participant-portal
+
       - name: Reserve the candidate's number
-        if: steps.plan.outputs.skip == 'false' && steps.plan.outputs.reserve == 'true'
+        if: steps.plan.outputs.reserve == 'true'
         env:
           VERSION: ${{ steps.plan.outputs.version }}
           COMMIT: ${{ steps.plan.outputs.commit }}
@@ -104,13 +124,8 @@ jobs:
           git push origin "refs/tags/$tag"
           echo "Reserved \`$tag\` on \`$COMMIT\`" >>"$GITHUB_STEP_SUMMARY"
 
-      - name: Nothing to publish
-        if: steps.plan.outputs.skip == 'true'
-        run: echo "This commit is already a candidate; nothing is published." >>"$GITHUB_STEP_SUMMARY"
-
   maven:
     needs: plan
-    if: needs.plan.outputs.skip == 'false'
     uses: ./.github/workflows/reusable-maven-publish.yml
     with:
       modules: bdi-core-spi,bdi-core-runtime,bdi-portal-bff

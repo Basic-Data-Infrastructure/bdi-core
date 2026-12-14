@@ -17,8 +17,7 @@
 #   --repo        the git checkout to read (default: the current directory): a full clone with its tags.
 #
 # Prints, on stdout, key=value lines for $GITHUB_OUTPUT and exits 0:
-#   skip=true                         HEAD is already a candidate: nothing new to publish; or
-#   skip=false, version=<version>, commit=<sha to build>, reserve=<true|false>
+#   version=<version>, commit=<sha to build>, reserve=<true|false>
 # reserve=true means the run pushes the tag <prefix><version> on that commit before it builds, so the
 # number stays used if the build fails; a public version is tagged after its upload instead.
 #
@@ -74,13 +73,10 @@ if [[ "$version_given" == false ]]; then
     || status=$?
   case "$status" in
     0) ;;
-    3)
-      echo "skip=true"
-      exit 0
-      ;;
+    3) die "HEAD already carries its candidate tag, reserved by an earlier run of this merge: if that run's build failed, re-run only the failed jobs, which publish the reserved version" ;;
     *) exit 2 ;;
   esac
-  printf 'skip=false\nversion=%s\ncommit=%s\nreserve=true\n' "$version" "$(git -C "$repo" rev-parse 'HEAD^{commit}')"
+  printf 'version=%s\ncommit=%s\nreserve=true\n' "$version" "$(git -C "$repo" rev-parse 'HEAD^{commit}')"
   exit 0
 fi
 
@@ -120,7 +116,7 @@ if [[ -n "$number" ]]; then
       die "$version does not follow the candidate $name: a candidate number is never reused or taken out of order"
     fi
   done < <(git -C "$repo" tag --list)
-  printf 'skip=false\nversion=%s\ncommit=%s\nreserve=true\n' "$version" "$(git -C "$repo" rev-parse 'HEAD^{commit}')"
+  printf 'version=%s\ncommit=%s\nreserve=true\n' "$version" "$(git -C "$repo" rev-parse 'HEAD^{commit}')"
   exit 0
 fi
 
@@ -135,8 +131,12 @@ git -C "$repo" merge-base --is-ancestor "$commit" HEAD \
 if version_gt "$candidate_core" "$version"; then
   die "$version is below the candidate's $candidate_core: the PO may choose a higher version, never a lower one"
 fi
+if [[ -n "$latest" ]] \
+  && ! git -C "$repo" merge-base --is-ancestor "refs/tags/$prefix$latest^{commit}" "$commit"; then
+  die "the candidate $prefix$candidate is older than the latest public version $prefix$latest: it lacks that release's changes"
+fi
 while IFS= read -r name; do
   [[ "$name" == "$prefix"* && "${name#"$prefix"}" =~ $RELEASE_RE ]] || continue
   die "the candidate's commit already carries the public version $name"
 done < <(git -C "$repo" tag --points-at "$commit" --list)
-printf 'skip=false\nversion=%s\ncommit=%s\nreserve=false\n' "$version" "$commit"
+printf 'version=%s\ncommit=%s\nreserve=false\n' "$version" "$commit"
