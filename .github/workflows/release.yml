@@ -1,8 +1,8 @@
 # Releases BDI Core when someone runs it by hand: the Maven libraries to GitHub Packages, tagged
 # v<version>, then the portal packages to GitHub Packages' npm registry at that same version.
-# A merge to main releases nothing, because a public version waits for the PO's approval. Give the
-# approved version as the run's input; left empty, the Maven run works out the version from the v tags
-# and the Conventional Commits since the latest. The Maven run tests again before anything is uploaded.
+# A merge to main releases nothing, because a public version waits for the PO's approval. The run
+# takes the version as input: the x.y.z the PO approved, or an x.y.z-rc.n candidate. Maven and npm
+# both rank an rc below its release. The Maven run tests again before anything is uploaded.
 #
 # The Keycloak base image (reusable-oci-publish.yml) is not released yet: it carries the
 # external-claims-mapper provider jar, whose licence for public distribution is still open.
@@ -15,10 +15,9 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: "A plain x.y.z the PO approved, or a candidate x.y.z-build.n; empty works out the next x.y.z"
+        description: "A plain x.y.z the PO approved, or a candidate x.y.z-rc.n"
         type: string
-        required: false
-        default: ""
+        required: true
 
 # Two runs from the same latest tag would compute the same version: run one at a time, never cancel.
 concurrency:
@@ -30,7 +29,7 @@ permissions:
   packages: write
 
 jobs:
-  # Refuses a run before anything is built: off main, or with a given version whose x.y.z is not above
+  # Refuses a run before anything is built: off main, or with a version whose x.y.z is not above
   # the latest public version, whose tag exists, or that would put a second public version on one commit.
   guard:
     runs-on: ubuntu-latest
@@ -45,20 +44,23 @@ jobs:
           echo "::error::a release runs only on main, not on $GITHUB_REF"
           exit 1
       - uses: actions/checkout@v4
-        if: inputs.version != ''
         with:
           fetch-depth: 0
-      - name: Check the given version against the public tags
-        if: inputs.version != ''
+      - name: Check the version against the public tags
         run: |
           set -euo pipefail
+          allowed='^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-rc\.[1-9][0-9]*)?$'
+          if [[ ! "$GIVEN" =~ $allowed ]]; then
+            echo "::error::refusing version '$GIVEN': only a plain x.y.z release or an x.y.z-rc.n candidate is published"
+            exit 1
+          fi
           plain_re='^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$'
           if git rev-parse -q --verify "refs/tags/v$GIVEN" >/dev/null; then
             echo "::error::tag v$GIVEN exists already; a version is never published twice"
             exit 1
           fi
           latest="$(git tag --list 'v*' | grep -E "$plain_re" | sed 's/^v//' | sort -V | tail -n 1 || true)"
-          core="${GIVEN%%-build.*}"
+          core="${GIVEN%%-rc.*}"
           if [[ -n "$latest" && "$(printf '%s\n%s\n' "$latest" "$core" | sort -V | tail -n 1)" == "$latest" ]]; then
             echo "::error::$GIVEN is not above the latest public version $latest"
             exit 1

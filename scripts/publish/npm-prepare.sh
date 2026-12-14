@@ -34,10 +34,10 @@ while (($#)); do
 done
 
 ((${#dirs[@]})) || die "usage: npm-prepare.sh --version <version> --repository <owner/name> <package-dir>..."
-# A plain x.y.z release or an x.y.z-build.n candidate: no other prerelease part, build metadata or
+# A plain x.y.z release or an x.y.z-rc.n candidate: no other prerelease part, build metadata or
 # SNAPSHOT is ever published.
-[[ "$version" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-build\.[1-9][0-9]*)?$ ]] \
-  || die "--version must be a plain x.y.z release or an x.y.z-build.n candidate, got: '$version'"
+[[ "$version" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-rc\.[1-9][0-9]*)?$ ]] \
+  || die "--version must be a plain x.y.z release or an x.y.z-rc.n candidate, got: '$version'"
 [[ "$repository" =~ ^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$ ]] || die "--repository must be <owner>/<name>, got: '$repository'"
 command -v jq >/dev/null || die "needs jq on PATH"
 
