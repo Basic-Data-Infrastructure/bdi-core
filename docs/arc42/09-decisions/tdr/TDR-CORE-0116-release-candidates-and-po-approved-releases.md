@@ -8,8 +8,8 @@ lastUpdate: 2026-12-14
 
 *Date: 2026-12-14*  
 *Status: Proposed*  
-*Deciders: Aliaksei Lizunou (developer), in the refinement of COMP-2414; the open questions below go to the PO and
-the team's architects*
+*Deciders: Aliaksei Lizunou (developer), in the refinement of COMP-2414; the PO confirms by moving this record to
+Accepted*
 
 ## Context and Problem Statement
 
@@ -69,6 +69,8 @@ Within Option 3 the candidate's form was chosen by measurement, not taste:
   raised by the Conventional Commits since it: a breaking change raises the major, a `feat` the minor, anything else
   the patch, which is the rule `scripts/publish/next-version.sh` already applies. A candidate therefore predicts the
   kind of release it leads to.
+  It is never below the `x.y.z` of a candidate already tagged since the latest public version, so a stream that
+  started at a given candidate (decision 4 below) continues from it instead of falling back to the last public version.
 - **`n` is never reused.** It starts at 1 for each `x.y.z` and is one more than the highest `n` ever tagged for that
   `x.y.z`. A run reserves its number by pushing the tag `vx.y.z-rc.n` before it builds, so a build that fails after
   taking a number leaves that number used.
@@ -84,7 +86,9 @@ Within Option 3 the candidate's form was chosen by measurement, not taste:
 
 - **A merge to `main` publishes a candidate**, never a public version. A pull request publishes nothing.
 - **A public version is published only by a manual run** that names the version the PO approved and the candidate it
-  was tested as. The run builds from exactly that candidate's commit, with only the version changed, and refuses: a run
+  was tested as. For the BDI artifact set the run builds from exactly that candidate's commit, with only the version
+  changed, because a library carries its version inside it; a product's images are re-tagged instead (decision 1
+  below). The run refuses: a run
   off `main`; any other form; a version whose tag exists; a version not above the latest public version; a version
   below the candidate's `x.y.z`; and a second public version on one commit. The PO may choose a higher version than the
   candidate's `x.y.z`, never a lower one.
@@ -110,37 +114,52 @@ TDR-CORE-0092 for these two repositories.
 - **A product candidate built on a BDI candidate can qualify that BDI candidate, but it can never become a public
   product release.** Once the BDI set is published as public, the product moves to that version and is tested again
   before its own public release.
-- A product's candidates follow the same version rules. How they move through the product's environments (by image
-  digest, without a rebuild) is the product's own decision.
+- A product's candidates follow the same version rules and move through the product's environments by image digest,
+  without a rebuild (decisions 1 to 3 below).
 
 ### Consequences
 - **Positive**: a public version means "approved"; candidates are easy to tell apart and rank below their release in
   Maven and npm alike; version numbers stop jumping.
 - **Negative**: a release needs a person; candidates accumulate in the registries; every tool that compares versions
   must handle the `-rc.n` suffix.
+- **Negative**: from `1.0.4` on, a breaking change to a Core SPI means a new major version, so SPI changes cost more.
+- **Negative**: a re-tagged product image reports its candidate version, not its public one.
 - **Neutral**: the stopgap in bdi-core `b558bf5` already implements the manual, guarded public release and accepts
   `x.y.z-rc.n`; candidates on merge are the next step.
 
-## Open Questions
+## Decisions on the Questions Left Open
 
-These are not decided by this record. Each goes to the people named, and blocks only the work that depends on it.
+The first proposal left these open. The developer decided them on 2026-12-14; the PO confirms them by moving this
+record to Accepted.
 
-1. **Images after acceptance** (PO, architects): are a product's images rebuilt on the public BDI versions, or do
-   they keep their candidate digest and only gain the public tag? Libraries are always rebuilt with only the version
-   changed; the question is about images.
-2. **Environments** (PO, the association): which environments does a product candidate pass before the PO can approve
-   it?
-3. **The BDI Demonstrator** (PO): where are its candidates tested? It has no environments today.
-4. **1.0.0** (PO): does BDI Core go to 1.0.0 with the first release the PO approves? Below 1.0.0, SemVer 2.0.0 §4
-   allows any change in any release, so adopters get no compatibility promise; BDI Core is at 0.1.4.
+1. **A product's public release re-tags the tested images; it does not rebuild them.** The images that passed
+   acceptance as `x.y.z-rc.n` gain the tag `x.y.z`, by digest. Their OCI labels, SBOM and the version the application
+   reports keep saying `x.y.z-rc.n`; the release record maps the public version to the candidate and its digests, so the
+   two can always be matched. A candidate built on a BDI candidate is still never released: it is rebuilt on the public
+   BDI version and tested as a new candidate.
+2. **The association's application passes dev, tst, preview and acc, in that order, and the PO approves after acc.**
+   This is the ladder its release tooling already enforces; a skipped rung is refused. Production is outside this
+   record.
+3. **The BDI Demonstrator has no environment for now.** A Demonstrator candidate can be approved once its CI is green,
+   integration tests included, and the PO has seen it demonstrated. Where its images are published is not decided yet;
+   GHCR under the Basic-Data-Infrastructure organisation is proposed because it needs no new tool or account.
+4. **Every version stream starts at `1.0.4-rc.1`**: the BDI artifact set, the association's application and the BDI
+   Demonstrator. It continues the monorepo's last release, `v1.0.3`. The first run of each stream is given that version
+   explicitly, because no stream has a public `1.x` tag to compute it from; after that the rule above applies. For BDI
+   Core this leaves major version zero: its tags `v0.1.0` to `v0.1.4` stay as they are, and from `1.0.4` on SemVer
+   2.0.0 §8 holds, so a breaking change to a Core SPI raises the major version.
+5. **Who starts a public release: the developer, after the PO has approved in Jira.** GitHub does not enforce the
+   approval; the release notes link the Jira item that records it.
 
 ## Implementation Plan
 
 1. **Done**: a manual, guarded public release that accepts `x.y.z-rc.n` (bdi-core `b558bf5`).
-2. **BDI Core** (COMP-2608): a candidate on every merge, with the number reserved by its tag; the manual run takes the
+2. **First candidate**: publish BDI Core and BDI Marketplace as `1.0.4-rc.1` by a manual run, once Marketplace can
+   follow Core's version.
+3. **BDI Core** (COMP-2608): a candidate on every merge, with the number reserved by its tag; the manual run takes the
    candidate it releases.
-3. **BDI Marketplace** (COMP-2609): a release workflow that follows Core's version.
-4. **Products** (COMP-2610, COMP-2611, COMP-2612): build on a published BDI version and record it; numbered candidates
+4. **BDI Marketplace** (COMP-2609): a release workflow that follows Core's version.
+5. **Products** (COMP-2610, COMP-2611, COMP-2612): build on a published BDI version and record it; numbered candidates
    and a public version after PO approval, per product.
 
 ## Related Documents
@@ -158,3 +177,4 @@ These are not decided by this record. Each goes to the people named, and blocks 
 | Date | Status | Notes |
 |------|--------|-------|
 | 2026-12-14 | Proposed | Initial proposal from the refinement of COMP-2414 (COMP-2607) |
+| 2026-12-14 | Proposed | The open questions decided by the developer: re-tag on release, the dev-tst-preview-acc ladder, no Demonstrator environment yet, every stream starts at `1.0.4-rc.1`, and the developer starts a release after PO approval in Jira (COMP-2607) |
