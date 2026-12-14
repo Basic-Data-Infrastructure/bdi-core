@@ -14,7 +14,8 @@
 #      compare its sha256 with the folder. A version already published from another build stops the
 #      run before anything is uploaded; so does a re-run after a partial upload, since it builds
 #      again: delete that package version first;
-#   5. release only: the tag <tag-prefix><version> is created and pushed, after the upload.
+#   5. release only: the tag <tag-prefix><version> is created and pushed, after the upload, unless the
+#      caller passes tag: false because it pushed that tag before the build to reserve a candidate's number.
 #
 # The caller must serialise release runs, e.g. with a `concurrency` group on the calling job and
 # cancel-in-progress off: two release runs from the same latest tag compute the same version. If
@@ -52,6 +53,16 @@ on:
         type: string
         required: false
         default: ""
+      ref:
+        description: "The commit to build; default: the commit the run was started for"
+        type: string
+        required: false
+        default: ""
+      tag:
+        description: "Push the tag <tag-prefix><version> after the upload; false when the caller pushed it before the build"
+        type: boolean
+        required: false
+        default: true
     outputs:
       version:
         description: "The version this run built, and published unless it was a dry run"
@@ -91,6 +102,7 @@ jobs:
       # The tags are what the version is computed from.
       - uses: actions/checkout@v4
         with:
+          ref: ${{ inputs.ref }}
           fetch-depth: 0
 
       - name: Work out the version
@@ -105,7 +117,7 @@ jobs:
             version="$(scripts/publish/next-version.sh --prefix "$TAG_PREFIX")"
           fi
           # A plain x.y.z release or an x.y.z-rc.n candidate, whether given or computed, in every mode:
-          # no other suffix (no -rc.1, +5 or SNAPSHOT), and no stray "v" to be published and doubled in the tag.
+          # no other suffix (no -beta.1, +5 or SNAPSHOT), and no stray "v" to be published and doubled in the tag.
           # Checked here, before anything is built.
           allowed='^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-rc\.[1-9][0-9]*)?$'
           [[ "$version" =~ $allowed ]] || {
@@ -181,7 +193,7 @@ jobs:
         run: scripts/publish/upload-maven-staging.sh "$RUNNER_TEMP/maven-staging" "$REPOSITORY_URL"
 
       - name: Tag the release
-        if: inputs.mode == 'release'
+        if: inputs.mode == 'release' && inputs.tag
         env:
           VERSION: ${{ steps.version.outputs.version }}
         run: |

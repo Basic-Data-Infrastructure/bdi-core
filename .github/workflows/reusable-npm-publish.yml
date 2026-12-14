@@ -10,7 +10,8 @@
 #   3. scripts/publish/check-npm-tarballs.sh checks the tarballs, which are uploaded as an artifact;
 #   4. release only: @basic-data-infrastructure/core-ui is published first and the portals after
 #      it, so a failed core-ui publish stops the run before a portal could point at a missing
-#      version. Each is labelled `latest`.
+#      version. A public version is labelled `latest`, a candidate `rc`, so the newest public version
+#      is what npm installs by default.
 #
 # The version is an input, not computed here: the caller works it out once (see
 # reusable-maven-publish.yml) so the Maven and npm artifacts of one run carry the same version.
@@ -34,6 +35,11 @@ on:
         description: "The version to publish: a plain x.y.z or a candidate x.y.z-rc.n"
         type: string
         required: true
+      ref:
+        description: "The commit to pack; default: the commit the run was started for"
+        type: string
+        required: false
+        default: ""
     secrets:
       publish-token:
         description: "A token that may write @basic-data-infrastructure packages; defaults to the workflow's GITHUB_TOKEN"
@@ -69,6 +75,8 @@ jobs:
           }
 
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref }}
 
       # registry-url and scope write an .npmrc that sends only @basic-data-infrastructure to GitHub Packages, so no
       # other package is ever looked up there; NODE_AUTH_TOKEN is its credential.

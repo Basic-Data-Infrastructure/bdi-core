@@ -1,8 +1,23 @@
-# Releases BDI Core when someone runs it by hand: the Maven libraries to GitHub Packages, tagged
-# v<version>, then the portal packages to GitHub Packages' npm registry at that same version.
-# A merge to main releases nothing, because a public version waits for the PO's approval. The run
-# takes the version as input: the x.y.z the PO approved, or an x.y.z-rc.n candidate. Maven and npm
-# both rank an rc below its release. The Maven run tests again before anything is uploaded.
+# Releases BDI Core (TDR-CORE-0116): the Maven libraries to GitHub Packages, then the portal packages
+# to GitHub Packages' npm registry at that same version, tagged v<version>.
+#
+# - A merge to main publishes the next candidate x.y.z-rc.n, worked out by
+#   scripts/publish/next-version.sh. Its tag is pushed before the build, so the number stays used if
+#   the build fails. A merge never publishes a public version.
+# - No version is below 1.0.4 (FLOOR), where the stream starts after the monorepo's v1.0.3
+#   (TDR-CORE-0116 decision 4): the first merge publishes 1.0.4-rc.1.
+# - A manual run publishes a given version. A candidate x.y.z-rc.n is built from main's HEAD. A
+#   public x.y.z waits for the PO's approval, names the candidate the PO approved, and is built from
+#   the commit that candidate's tag points to, with only the version changed; its tag goes on that
+#   commit after the upload.
+#
+# scripts/publish/release-plan.sh checks the run before anything is built, and says why it refuses.
+# Maven and npm both rank a candidate below its release; npm labels a candidate `rc`, not `latest`.
+# The Maven run tests again before anything is uploaded.
+#
+# After a failed build, re-run the failed jobs only: they publish the reserved version. A full re-run
+# plans again, finds the commit already carries its candidate tag, and fails saying so. A public
+# version is released only from a candidate whose run published every package.
 #
 # The Keycloak base image (reusable-oci-publish.yml) is not released yet: it carries the
 # external-claims-mapper provider jar, whose licence for public distribution is still open.
@@ -12,14 +27,23 @@
 name: release
 
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
     inputs:
       version:
-        description: "A plain x.y.z the PO approved, or a candidate x.y.z-rc.n"
+        description: "The public x.y.z the PO approved, or a candidate x.y.z-rc.n"
         type: string
         required: true
+      candidate:
+        description: "For a public version: the candidate x.y.z-rc.n the PO approved; its commit is built"
+        type: string
+        required: false
+        default: ""
 
-# Two runs from the same latest tag would compute the same version: run one at a time, never cancel.
+# Two runs from the same tags would plan the same version: run one at a time, never cancel. GitHub
+# keeps one waiting run per group, so a newer run replaces a waiting one: a merge's candidate then
+# comes from the later merge, and a replaced manual run shows as cancelled and is started again.
 concurrency:
   group: release
   cancel-in-progress: false
@@ -29,61 +53,94 @@ permissions:
   packages: write
 
 jobs:
-  # Refuses a run before anything is built: off main, or with a version whose x.y.z is not above
-  # the latest public version, whose tag exists, or that would put a second public version on one commit.
-  guard:
+  # Works out the version and the commit to build, refuses a run that must not publish, and reserves a
+  # candidate's number by pushing its tag.
+  plan:
     runs-on: ubuntu-latest
     permissions:
-      contents: read
-    env:
-      GIVEN: ${{ inputs.version }}
+      contents: write
+      packages: read
+    outputs:
+      version: ${{ steps.plan.outputs.version }}
+      commit: ${{ steps.plan.outputs.commit }}
+      reserve: ${{ steps.plan.outputs.reserve }}
     steps:
       - name: Refuse a branch other than main
         if: github.ref != 'refs/heads/main'
         run: |
           echo "::error::a release runs only on main, not on $GITHUB_REF"
           exit 1
+
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - name: Check the version against the public tags
+
+      - name: Plan the release
+        id: plan
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          VERSION: ${{ inputs.version }}
+          CANDIDATE: ${{ inputs.candidate }}
+          FLOOR: "1.0.4"
         run: |
           set -euo pipefail
-          allowed='^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-rc\.[1-9][0-9]*)?$'
-          if [[ ! "$GIVEN" =~ $allowed ]]; then
-            echo "::error::refusing version '$GIVEN': only a plain x.y.z release or an x.y.z-rc.n candidate is published"
-            exit 1
+          args=(--prefix v --floor "$FLOOR")
+          if [[ "$EVENT_NAME" == workflow_dispatch ]]; then
+            args+=(--version "$VERSION")
+            [[ -z "$CANDIDATE" ]] || args+=(--candidate "$CANDIDATE")
           fi
-          plain_re='^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$'
-          if git rev-parse -q --verify "refs/tags/v$GIVEN" >/dev/null; then
-            echo "::error::tag v$GIVEN exists already; a version is never published twice"
-            exit 1
-          fi
-          latest="$(git tag --list 'v*' | grep -E "$plain_re" | sed 's/^v//' | sort -V | tail -n 1 || true)"
-          core="${GIVEN%%-rc.*}"
-          if [[ -n "$latest" && "$(printf '%s\n%s\n' "$latest" "$core" | sort -V | tail -n 1)" == "$latest" ]]; then
-            echo "::error::$GIVEN is not above the latest public version $latest"
-            exit 1
-          fi
-          if [[ "$GIVEN" == "$core" ]] && git tag --points-at HEAD | grep -qE "$plain_re"; then
-            echo "::error::this commit already carries public version $(git tag --points-at HEAD | grep -E "$plain_re" | head -n 1)"
-            exit 1
-          fi
+          scripts/publish/release-plan.sh "${args[@]}" | tee -a "$GITHUB_OUTPUT"
+
+      # A public version only from a candidate whose run published every package: a reserved tag
+      # alone does not prove the build passed.
+      - uses: actions/setup-node@v4
+        if: steps.plan.outputs.reserve == 'false'
+        with:
+          node-version: "22"
+          registry-url: https://npm.pkg.github.com
+          scope: "@basic-data-infrastructure"
+
+      - name: Check the candidate was published
+        if: steps.plan.outputs.reserve == 'false'
+        env:
+          CANDIDATE: ${{ inputs.candidate }}
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          scripts/publish/candidate-published.sh --version "$CANDIDATE" \
+            @basic-data-infrastructure/core-ui @basic-data-infrastructure/admin-portal \
+            @basic-data-infrastructure/participant-portal
+
+      - name: Reserve the candidate's number
+        if: steps.plan.outputs.reserve == 'true'
+        env:
+          VERSION: ${{ steps.plan.outputs.version }}
+          COMMIT: ${{ steps.plan.outputs.commit }}
+        run: |
+          set -euo pipefail
+          tag="v$VERSION"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git tag -a "$tag" -m "$tag" "$COMMIT"
+          git push origin "refs/tags/$tag"
+          echo "Reserved \`$tag\` on \`$COMMIT\`" >>"$GITHUB_STEP_SUMMARY"
 
   maven:
-    needs: guard
+    needs: plan
     uses: ./.github/workflows/reusable-maven-publish.yml
     with:
       modules: bdi-core-spi,bdi-core-runtime,bdi-portal-bff
       mode: release
       tag-prefix: v
-      version: ${{ inputs.version }}
+      version: ${{ needs.plan.outputs.version }}
+      ref: ${{ needs.plan.outputs.commit }}
+      tag: ${{ needs.plan.outputs.reserve != 'true' }}
       repository-url: https://maven.pkg.github.com/${{ github.repository }}
 
   npm:
-    needs: maven
+    needs: [plan, maven]
     uses: ./.github/workflows/reusable-npm-publish.yml
     with:
       packages: portal-shared portal-admin portal-participant
       mode: release
       version: ${{ needs.maven.outputs.version }}
+      ref: ${{ needs.plan.outputs.commit }}

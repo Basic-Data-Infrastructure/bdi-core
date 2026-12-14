@@ -145,8 +145,9 @@ record to Accepted.
    Container Registry (GHCR) under the Basic-Data-Infrastructure organisation: it needs no new tool, account or secret,
    and public images there cost nothing.
 4. **Every version stream starts at `1.0.4-rc.1`**: the BDI artifact set, the association's application and the BDI
-   Demonstrator. It continues the monorepo's last release, `v1.0.3`. The first run of each stream is given that version
-   explicitly, because no stream has a public `1.x` tag to compute it from; after that the rule above applies. For BDI
+   Demonstrator. It continues the monorepo's last release, `v1.0.3`. Each stream is given that version explicitly,
+   because no stream has a public `1.x` tag to compute it from: as the lowest version its release workflow publishes
+   (bdi-core: `--floor 1.0.4`), or as the version of its first run; after that the rule above applies. For BDI
    Core this leaves major version zero: its tags `v0.1.0` to `v0.1.4` stay as they are, and from `1.0.4` on SemVer
    2.0.0 §8 holds, so a breaking change to a Core SPI raises the major version.
 5. **Who starts a public release: the developer, after the PO has approved in Jira.** GitHub does not enforce the
@@ -155,12 +156,11 @@ record to Accepted.
 ## Implementation Plan
 
 1. **Done**: a manual, guarded public release that accepts `x.y.z-rc.n` (bdi-core `b558bf5`).
-2. **First candidate**: publish BDI Core and BDI Marketplace as `1.0.4-rc.1` by a manual run, once Marketplace can
-   follow Core's version.
-3. **BDI Core** (COMP-2608): a candidate on every merge, with the number reserved by its tag; the manual run takes the
-   candidate it releases.
-4. **BDI Marketplace** (COMP-2609): a release workflow that follows Core's version.
-5. **Products** (COMP-2610, COMP-2611, COMP-2612): build on a published BDI version and record it; numbered candidates
+2. **BDI Core** (COMP-2608): a candidate on every merge, with the number reserved by its tag, and no version below
+   `1.0.4`, so the first merge publishes `1.0.4-rc.1`; the manual run takes the candidate it releases. Core's candidates
+   run ahead of Marketplace's until step 3.
+3. **BDI Marketplace** (COMP-2609): a release workflow that follows Core's version.
+4. **Products** (COMP-2610, COMP-2611, COMP-2612): build on a published BDI version and record it; numbered candidates
    and a public version after PO approval, per product.
 
 ## Related Documents
@@ -180,3 +180,4 @@ record to Accepted.
 | 2026-12-14 | Proposed | Initial proposal from the refinement of COMP-2414 (COMP-2607) |
 | 2026-12-14 | Proposed | The open questions decided by the developer: re-tag on release, the dev-tst-preview-acc ladder, no Demonstrator environment yet, every stream starts at `1.0.4-rc.1`, and the developer starts a release after PO approval in Jira (COMP-2607) |
 | 2026-12-14 | Proposed | The BDI Demonstrator's images go to GHCR, publicly, decided by the developer (COMP-2607) |
+| 2026-12-14 | Proposed | A stream's first version may be given as its release workflow's floor; BDI Core publishes `1.0.4-rc.1` on its first merge, ahead of Marketplace (COMP-2608) |
