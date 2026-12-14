@@ -349,6 +349,12 @@ The [ASR service glossary](asr-service-glossary.md) supplements this summary wit
   gets no invitation); an unclaimed account's intake or bulk row is never held back. _Avoid_: "existing account"
   (ambiguous between existing and claimed).
 
+- **Linked identity provider** `[candidate]` — An external identity provider (e.g. eHerkenning) linked to the
+  applicant's **account**, so the holder can log in through it. It belongs to the account, not to any onboarding
+  request: editing, replacing or withdrawing a request's identifiers leaves it in place. Distinct from the
+  eHerkenning step-up **Evidence** on a request, which attests one identifier and goes when that identifier is
+  replaced. _Avoid_: "linked eHerkenning profile" for the step-up Evidence; "the request's eHerkenning link".
+
 - **Applicant Locale** `[candidate]` — The preferred language and region of the applicant, captured during **Intake**
   (TDR-CORE-0110, TDR-CORE-0035). Stored as an IETF BCP 47 language tag (e.g., `en-GB`, `nl-NL`, `de-DE`). It is propagated from
   the frontend to the Keycloak user profile's `locale` attribute during account provisioning, allowing Keycloak to send
@@ -368,11 +374,12 @@ The [ASR service glossary](asr-service-glossary.md) supplements this summary wit
   verb** — it does not change `status`; the requestor ends an editing round with **resubmit**. Guarded by
   requestor-editable states (Created, InProgress, SentBack). The home of post-intake country-flow divergence (NL
   eHerkenning step-up, DE document upload) — _not_ intake-DTO variation. Editable fields are the applicant-supplied ones
-  (legal name, applicant name, address); `identifierUri` (the company's register identity — no longer a unique key;
-  duplicates are allowed with a warning since COMP-15), `applicantEmail` (login alias), `intakeCountry` and
-  `status` are read-only. _Avoid_: treating each field save as a transition; the requestor editing the identifier or
-  email (those are not enrichment). Note: this is the **requestor's manual** data update; the **system's automatic**
-  derivation of admission data is a distinct concern carried by the **Enricher** / **Enrichment Run** (ADR-00026).
+  (legal name, applicant name, address), plus the business register identifier while the request is still Created or
+  InProgress (the company's register identity — no longer a unique key; an identifier another open request holds is
+  allowed, at intake and on edit alike, since COMP-15 and COMP-2469; **Supersession** settles it at admission).
+  `applicantEmail` (login alias), `intakeCountry` and `status` are read-only. _Avoid_: treating each field save as a
+  transition; refusing an identifier edit because another open request holds it; the requestor editing the email.
+  Note: this is the **requestor's manual** data update; the **system's automatic** derivation of admission data is a distinct concern carried by the **Enricher** / **Enrichment Run** (ADR-00026).
 
 - **Applicant Evidence Visibility** `[candidate]` — While an Onboarding Request is in **NeedsReview** (or any terminal
   state), the applicant portal shows no evaluation feedback, failure flags, or replacement actions (the reviewer
