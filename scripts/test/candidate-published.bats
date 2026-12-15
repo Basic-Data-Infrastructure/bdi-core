@@ -20,10 +20,15 @@ setup() {
   cat >"$STUBS/npm" <<'STUB'
 #!/usr/bin/env bash
 [[ "$1" == view && "$3" == version && $# -eq 3 ]] || { echo "stub npm: unexpected call: $*" >&2; exit 99; }
-if grep -qxF "$2" "$PUBLISHED"; then
+if [[ -n "${REFUSE:-}" ]]; then
+  echo "npm error code $REFUSE" >&2
+  echo "npm error $REFUSE Permission denied - GET https://npm.pkg.github.com/${2%@*}" >&2
+  exit 1
+elif grep -qxF "$2" "$PUBLISHED"; then
   echo "${2##*@}"
 else
   echo "npm error code E404" >&2
+  echo "npm error 404 Not Found - GET https://npm.pkg.github.com/${2%@*}" >&2
   exit 1
 fi
 STUB
@@ -51,6 +56,24 @@ check() { # args...
   check --version 1.0.4-rc.1 @s/a @s/b
   [ "$status" -eq 2 ]
   [[ "$stderr" == *"@s/b@1.0.4-rc.1 is not published"* ]]
+  [[ "$stderr" != *"public version"* ]]
+}
+
+@test "a registry that refuses access is reported as such, with npm's own error, not as unpublished" {
+  published @s/a@1.0.4-rc.1
+  REFUSE=E403 check --version 1.0.4-rc.1 @s/a
+  [ "$status" -eq 2 ]
+  [[ "$stderr" == *"cannot read @s/a@1.0.4-rc.1"* ]]
+  [[ "$stderr" == *"E403"* ]]
+  [[ "$stderr" == *"Manage Actions access"* ]]
+  [[ "$stderr" != *"is not published"* ]]
+}
+
+@test "any npm failure other than E404 is not read as unpublished" {
+  REFUSE=E401 check --version 1.0.4-rc.1 @s/a
+  [ "$status" -eq 2 ]
+  [[ "$stderr" == *"cannot read @s/a@1.0.4-rc.1"* ]]
+  [[ "$stderr" == *"E401"* ]]
 }
 
 @test "another version of the package does not count" {

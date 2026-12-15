@@ -1,5 +1,6 @@
-# Publishes the BDI Core and BDI Marketplace Maven libraries to GitHub Packages (TDR-CORE-0092
-# and the repository-split decision). Called by release.yml here, and by bdi-marketplace's release.
+# Publishes the BDI Core Maven libraries to GitHub Packages (TDR-CORE-0116). Called by release.yml.
+# bdi-marketplace has a release workflow of its own, which runs this repository's check and upload
+# scripts from a bdi-core checkout at the same version.
 #
 # One run, in this order, so nothing reaches the registry that was not tested and checked, and the
 # modules are built once:
@@ -128,7 +129,7 @@ jobs:
           echo "Version: \`$version\` ($MODE)" >>"$GITHUB_STEP_SUMMARY"
 
       # server-id github lets the build resolve dependencies from a GitHub Packages <repository> with
-      # that id (bdi-marketplace reads bdi-core from there); nothing deploys through Maven to it.
+      # that id; nothing deploys through Maven to it.
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
