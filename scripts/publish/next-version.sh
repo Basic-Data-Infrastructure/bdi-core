@@ -5,12 +5,16 @@
 # A pull request publishes none.
 #
 # Usage:
-#   next-version.sh --prefix <tag-prefix> [--candidate] [--initial <x.y.z>] [--floor <x.y.z>] [--repo <dir>]
+#   next-version.sh --prefix <tag-prefix> [--candidate | --snapshot] [--initial <x.y.z>] [--floor <x.y.z>]
+#                   [--repo <dir>]
 #
 #   --prefix     the tag prefix that marks this artifact's versions, e.g. bdi-core/v. Only tags
 #                <prefix>X.Y.Z (releases) and <prefix>X.Y.Z-rc.N (candidates) count; any other tag
 #                is ignored, so other tags in the same repository cannot change the result.
 #   --candidate  print the next candidate x.y.z-rc.n instead of the next release x.y.z.
+#   --snapshot   print the next candidate with -SNAPSHOT, x.y.z-rc.n-SNAPSHOT: the version of a build
+#                that publishes nothing (CI, a laptop). It never refuses a commit that already is a
+#                candidate or the latest release: such a build is still a build towards the next one.
 #   --initial    the version when no release tag reachable from HEAD exists yet (default 0.1.0).
 #                Printed as is, not bumped.
 #   --floor      the lowest x.y.z to print: a lower computed one is raised to it, so a stream can start
@@ -29,8 +33,8 @@
 # one more than the highest n tagged for that x.y.z anywhere in the repository, so a number is never
 # reused, also when the build that took it failed or its tag sits on another branch.
 #
-# Prints exactly one version on stdout and exits 0: x.y.z, or x.y.z-rc.n with --candidate; never
-# build metadata (+...) or SNAPSHOT.
+# Prints exactly one version on stdout and exits 0: x.y.z, x.y.z-rc.n with --candidate, or
+# x.y.z-rc.n-SNAPSHOT with --snapshot; never build metadata (+...).
 # On bad input, or when there is no commit since the latest release tag (nothing to release), it
 # prints nothing on stdout, a message on stderr, and exits 2. With --candidate, when HEAD already
 # carries a candidate tag it prints nothing, names that tag on stderr, and exits 3: there is nothing
@@ -50,11 +54,15 @@ version_gt() {
   [[ "$1" != "$2" && "$(printf '%s\n%s\n' "$1" "$2" | sort -V | tail -n 1)" == "$1" ]]
 }
 
-prefix="" prefix_given=false initial="0.1.0" floor="" repo="." candidate=false
+prefix="" prefix_given=false initial="0.1.0" floor="" repo="." candidate=false snapshot=false
 while (($#)); do
   case "$1" in
     --candidate)
       candidate=true
+      shift
+      ;;
+    --snapshot)
+      candidate=true snapshot=true
       shift
       ;;
     --prefix | --initial | --floor | --repo)
@@ -82,7 +90,7 @@ shallow="$(git -C "$repo" rev-parse --is-shallow-repository)" || die "cannot tel
   || die "$repo is a shallow clone: its release tags are missing, so the version would regress; fetch the full history and tags (actions/checkout: fetch-depth: 0)"
 
 # A commit that is already a candidate has nothing new to publish: a re-run must not publish it twice.
-if [[ "$candidate" == true ]]; then
+if [[ "$candidate" == true && "$snapshot" == false ]]; then
   while IFS= read -r name; do
     [[ "$name" == "$prefix"* && "${name#"$prefix"}" =~ $CANDIDATE_RE ]] || continue
     echo "next-version: HEAD is already the candidate $name: nothing new to publish" >&2
@@ -120,7 +128,11 @@ else
       bump=patch
     fi
   done < <(git -C "$repo" log -z --format=%B "$latest..HEAD")
-  ((count > 0)) || die "no commits since $latest: nothing to release"
+  if ((count == 0)); then
+    # A snapshot of the released commit itself builds towards the next patch.
+    [[ "$snapshot" == true ]] || die "no commits since $latest: nothing to release"
+    bump=patch
+  fi
   case "$bump" in
     major) next="$((major + 1)).0.0" ;;
     minor) next="$major.$((minor + 1)).0" ;;
@@ -153,6 +165,7 @@ if [[ "$candidate" == true ]]; then
     fi
   done < <(git -C "$repo" tag --list)
   next="$next-rc.$((highest + 1))"
+  [[ "$snapshot" == false ]] || next="$next-SNAPSHOT"
 fi
 
 printf '%s\n' "$next"

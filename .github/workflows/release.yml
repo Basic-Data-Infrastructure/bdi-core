@@ -4,8 +4,8 @@
 # - A merge to main publishes the next candidate x.y.z-rc.n, worked out by
 #   scripts/publish/next-version.sh. Its tag is pushed before the build, so the number stays used if
 #   the build fails. A merge never publishes a public version.
-# - No version is below 1.0.4 (FLOOR), where the stream starts after the monorepo's v1.0.3
-#   (TDR-CORE-0116 decision 4): the first merge publishes 1.0.4-rc.1.
+# - No version is below 1.0.4 (scripts/publish/version-floor), where the stream starts after the
+#   monorepo's v1.0.3 (TDR-CORE-0116 decision 4): the first merge published 1.0.4-rc.1.
 # - A manual run publishes a given version. A candidate x.y.z-rc.n is built from main's HEAD. A
 #   public x.y.z waits for the PO's approval, names the candidate the PO approved, and is built from
 #   the commit that candidate's tag points to, with only the version changed; its tag goes on that
@@ -81,10 +81,9 @@ jobs:
           EVENT_NAME: ${{ github.event_name }}
           VERSION: ${{ inputs.version }}
           CANDIDATE: ${{ inputs.candidate }}
-          FLOOR: "1.0.4"
         run: |
           set -euo pipefail
-          args=(--prefix v --floor "$FLOOR")
+          args=(--prefix v --floor "$(cat scripts/publish/version-floor)")
           if [[ "$EVENT_NAME" == workflow_dispatch ]]; then
             args+=(--version "$VERSION")
             [[ -z "$CANDIDATE" ]] || args+=(--candidate "$CANDIDATE")
