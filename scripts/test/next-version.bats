@@ -398,3 +398,43 @@ assert_candidate() { # expected
   next --prefix v
   assert_published_version 1.2.4
 }
+
+# --- Snapshots (TDR-CORE-0116): the next candidate, unpublished, x.y.z-rc.n-SNAPSHOT. ---------------
+
+assert_snapshot() { # expected
+  [ "$status" -eq 0 ]
+  [ "$output" = "$1" ]
+  [ "${#lines[@]}" -eq 1 ]
+  [[ "$output" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)-rc\.[1-9][0-9]*-SNAPSHOT$ ]]
+}
+
+@test "a snapshot is the next candidate with -SNAPSHOT: 1.0.4-rc.2-SNAPSHOT after 1.0.4-rc.1" {
+  tag v0.1.4
+  commit "fix: one"
+  tag v1.0.4-rc.1
+  commit "fix: two"
+  next --prefix v --snapshot --floor 1.0.4
+  assert_snapshot 1.0.4-rc.2-SNAPSHOT
+}
+
+@test "a snapshot of a commit that already is a candidate is the next candidate, not a refusal" {
+  tag v1.2.3
+  commit "fix: one"
+  tag v1.2.4-rc.1
+  next --prefix v --snapshot
+  assert_snapshot 1.2.4-rc.2-SNAPSHOT
+}
+
+@test "a snapshot of a commit that is the latest public version is the next patch's first candidate" {
+  commit "fix: one"
+  tag v1.2.3
+  next --prefix v --snapshot
+  assert_snapshot 1.2.4-rc.1-SNAPSHOT
+}
+
+@test "with --snapshot, --candidate is implied" {
+  tag v1.2.3
+  commit "feat: one"
+  next --prefix v --candidate --snapshot
+  assert_snapshot 1.3.0-rc.1-SNAPSHOT
+}
