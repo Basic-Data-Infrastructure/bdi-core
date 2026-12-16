@@ -189,7 +189,7 @@ A System token carries no `organization` claim — that claim belongs to user to
 
 The following describes the first association's preview and interim dev/tst/acc environments, not a Core deployment requirement:
 
-- **Compute**: Azure Kubernetes Service (AKS), one Keycloak replica, running the project's own image built from `keycloak/docker/Dockerfile` on `quay.io/keycloak/keycloak:26.8.2` (adds the login/email theme and the `external-claims-mapper` provider).
+- **Compute**: Azure Kubernetes Service (AKS), one Keycloak replica, running the project's own image built from `keycloak/docker/Dockerfile` on `quay.io/keycloak/keycloak:26.8.3` (adds the login/email theme and the `external-claims-mapper` provider).
 - **Database**: Azure Database for PostgreSQL — Flexible Server (database `keycloak`, private access only).
 - **Secret store**: Azure Key Vault, synced by the External Secrets Operator.
 - **Ingress**: a Kubernetes Ingress (ingress class `nginx`); preview is served at the association's own `id.preview.` host.
