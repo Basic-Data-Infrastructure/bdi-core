@@ -48,7 +48,6 @@ import org.bdinetwork.asr.onboarding.entity.OnboardingRequest;
 import org.bdinetwork.asr.onboarding.entity.OnboardingRequest.Status;
 import org.bdinetwork.asr.onboarding.exceptions.ActiveParticipantExistsException;
 import org.bdinetwork.asr.onboarding.exceptions.ApprovalBlockedException;
-import org.bdinetwork.asr.onboarding.exceptions.DuplicateOnboardingRequestException;
 import org.bdinetwork.asr.onboarding.exceptions.EnrichmentIncompleteException;
 import org.bdinetwork.asr.onboarding.exceptions.IllegalTransitionException;
 import org.bdinetwork.asr.onboarding.exceptions.InvalidOverrideException;
@@ -104,8 +103,8 @@ public class OnboardingTransitionsImpl implements OnboardingTransitions, Onboard
 
     private final OnboardingRequestRepository repository;
 
-    /// The read side of the open-request duplicate guard, shared with intake: an identifier edit is refused when
-    /// another open request already holds the new URI.
+    /// The open-request duplicate query, shared with intake: admission reads it to find the rival open requests
+    /// it supersedes.
     private final OpenRequestDuplicates duplicates;
 
     /// Used solely to explicitly persist a freshly minted [LegalEntityIdentifier] before
@@ -259,8 +258,8 @@ public class OnboardingTransitionsImpl implements OnboardingTransitions, Onboard
     /// Rejects every other open request that names one of the admitted identifiers, attributing the decision to the
     /// approving admin and naming the identifier that beat it.
     ///
-    /// @implNote The rivals come from the one open-request duplicate query the intake and edit guards already ask, so
-    ///           there is a single definition of "another open request holds this identifier". The approved request is
+    /// @implNote The rivals come from the one open-request duplicate query intake already asks for its warning, so there
+    ///           is a single definition of "another open request holds this identifier". The approved request is
     ///           excluded from its own sweep, and a rival naming two admitted identifiers is superseded once.
     private List<SupersededRequestResp> supersedeRivals(
             OnboardingRequest approved,
@@ -554,15 +553,15 @@ public class OnboardingTransitionsImpl implements OnboardingTransitions, Onboard
     /// @implNote The guards live here in the shell so no endpoint can bypass them, and run in a fixed order. Ownership
     ///           comes first, before any state check, so a non-owner cannot tell an editable request apart from a
     ///           non-editable one. The scalar fields are then editable in `Created`, `InProgress` and `SentBack`. An
-    ///           identifier edit has a narrower window: `Created` or `InProgress` alone, refused onto an identifier a
-    ///           participant holds, then duplicate-guarded against other open requests. Copied scalars are legalName,
-    ///           applicantName, street, houseNumber, addition, postalCode, city, countryCode, representativeRole,
-    ///           representativePhone and website; fields absent from [EditOnboardingReq] stay as they are.
-    /// @throws SecurityException                   when the actor does not own the request
-    /// @throws OnboardingNotEditableException      when the request (or, for an identifier change, its state past
-    ///                                             Created/InProgress) is not editable
-    /// @throws DuplicateOnboardingRequestException when an edited identifier collides with another open request
-    /// @throws ActiveParticipantExistsException    when an edited identifier is already held by a participant
+    ///           identifier edit has a narrower window: `Created` or `InProgress` alone, and is refused onto an
+    ///           identifier a participant holds. Another open request holding it is no refusal: duplicate open requests
+    ///           are allowed, and admission supersedes the rivals. Copied scalars are legalName, applicantName, street,
+    ///           houseNumber, addition, postalCode, city, countryCode, representativeRole, representativePhone and
+    ///           website; fields absent from [EditOnboardingReq] stay as they are.
+    /// @throws SecurityException                when the actor does not own the request
+    /// @throws OnboardingNotEditableException   when the request (or, for an identifier change, its state past
+    ///                                          Created/InProgress) is not editable
+    /// @throws ActiveParticipantExistsException when an edited identifier is already held by a participant
     public void edit(UUID requestId, Actor actor, EditOnboardingReq edit) {
         Objects.requireNonNull(edit, "edit must not be null");
         var request = loadOwned(requestId, actor, "edit");
@@ -590,8 +589,7 @@ public class OnboardingTransitionsImpl implements OnboardingTransitions, Onboard
     }
 
     /// Applies an identifier edit in `Created` or `InProgress` alone: refuses once the request has left those
-    /// pre-submission states, refuses a new URI a participant already holds, duplicate-guards the new URIs against other
-    /// open requests, then replaces the stored identifiers.
+    /// pre-submission states, refuses a new URI a participant already holds, then replaces the stored identifiers.
     ///
     /// @implNote An edit naming only identifiers the request already carries changes nothing, so it is skipped before
     ///           any state check or guard. Re-minting them would soft-delete their evidence for no change, and the
@@ -609,26 +607,11 @@ public class OnboardingTransitionsImpl implements OnboardingTransitions, Onboard
             throw OnboardingNotEditableException.identifiersFrozen(request.status());
         }
         guardNotHeldByParticipant(newUris);
-        guardNoOpenDuplicate(request, newUris);
         replaceIdentifiers(request, actor, newUris);
     }
 
-    /// Refuses an identifier edit that would collide with an identifier already held by another open request. The
-    /// request's own current identifiers are excluded, so editing a request back to its own identifier still passes.
-    ///
-    /// @apiNote Intake surfaces the same duplicate as a warning; an edit fails hard, because it can otherwise steer a
-    ///          request onto an identifier already in progress elsewhere.
-    private void guardNoOpenDuplicate(OnboardingRequest request, List<IdentifierUri> newUris) {
-        for (var uri : newUris) {
-            if (duplicates.existsForOtherThan(uri, request.id)) {
-                throw OpenRequestDuplicates.duplicate(uri);
-            }
-        }
-    }
-
     /// Refuses an identifier edit onto an identifier any participant already holds, whatever its status, with the same
-    /// error intake raises, so an edit cannot steer a request onto an identifier intake would have refused. It runs
-    /// before [#guardNoOpenDuplicate], as intake does, so a collision with both names the participant.
+    /// error intake raises, so an edit cannot steer a request onto an identifier intake would have refused.
     private void guardNotHeldByParticipant(List<IdentifierUri> newUris) {
         for (var uri : newUris) {
             if (participants.isIdentifierHeld(uri)) {
