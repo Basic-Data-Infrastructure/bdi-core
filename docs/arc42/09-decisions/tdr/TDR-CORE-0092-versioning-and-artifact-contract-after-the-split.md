@@ -39,7 +39,7 @@ and digest promotion shown here are deployment-specific examples, not requiremen
 |---|---|---|
 | bdi-core artifacts | a candidate `x.y.z-rc.n` on merge to `main`; a public `x.y.z` only after PO approval ([TDR-CORE-0116](TDR-CORE-0116-release-candidates-and-po-approved-releases.md)) | `x.y.z` from `scripts/publish/next-version.sh`, the release tags and the Conventional Commits since the latest; `./mvnw deploy -Drevision=…` to GitHub Packages |
 | Association ASR and Keycloak release units (association example) | SemVer per unit | the `tst/<unit>/<semver>` tag (the association's own GitOps promotion-by-digest decision) |
-| Association ASR images (association example) | immutable `sha-<12>` on every main build, plus `<semver>` on release; the Keycloak image is tagged `<upstream>-<unit semver>` (`26.8.2-1.3.0`) | Jib / the image build; **deployed by digest** |
+| Association ASR images (association example) | immutable `sha-<12>` on every main build, plus `<semver>` on release; the Keycloak image is tagged `<upstream>-<unit semver>` (`26.8.3-1.3.0`) | Jib / the image build; **deployed by digest** |
 | Association ASR charts (association example) | `version` is the unit's SemVer with no build metadata; `appVersion` is the upstream application version (Keycloak for `bdi-keycloak`) | the unit's release tag (the association's own separate-release-units decision) |
 
 - **Every published version is a public `x.y.z` or a candidate `x.y.z-rc.n`** ([TDR-CORE-0116](TDR-CORE-0116-release-candidates-and-po-approved-releases.md)). No other prerelease part, no
