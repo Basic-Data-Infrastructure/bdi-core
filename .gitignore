@@ -3,3 +3,7 @@
 
 # Flattened POMs the Core build writes beside each pom.xml.
 .flattened-pom.xml
+
+# IntelliJ project files are per-developer, except the shared code style.
+.idea/*
+!.idea/codeStyles/
